@@ -1,0 +1,284 @@
+<title>Panklaar in beweging</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: schetsboek van de nieuwe Panklaar. Kop met bewegend pannetje, dan de kookstand groot, dan de set bewegingen, dan Start en recept openen, dan de kaart in Frits. */
+:root{
+  --paper:#efe9dd; --card:#e7ded0; --card2:#ded2c0; --ink:#3a302a; --soft:#7a6c5e; --line:#b8a98f;
+  --warm:#d9884a; --vlam:#e0a23a; --groen:#6f8a4e; --dinner:#e3d3bf;
+  --hand:'Segoe Print','Bradley Hand','Chalkboard SE','Comic Sans MS',cursive;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#262b28; --card:#2e3431; --card2:#353c38; --ink:#e9e4d4; --soft:#9aa094; --line:#5a615c;
+  --warm:#e0a070; --vlam:#e8b85a; --groen:#9fb87c; --dinner:#333932; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#262b28; --card:#2e3431; --card2:#353c38; --ink:#e9e4d4; --soft:#9aa094; --line:#5a615c;
+  --warm:#e0a070; --vlam:#e8b85a; --groen:#9fb87c; --dinner:#333932; color-scheme:dark}
+body{background:var(--paper);color:var(--ink);font-family:var(--hand);font-size:18px;line-height:1.4}
+.wrap{max-width:820px;margin:0 auto;padding-block:18px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:30px}
+h1{font-size:44px;line-height:1.05;margin:0;font-weight:700;text-wrap:balance}
+h2{font-size:30px;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+.sub{color:var(--soft)}
+section{display:flex;flex-direction:column;gap:12px}
+svg .i{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+svg .f{fill:var(--card);stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round}
+svg .w{filter:url(#wobble)}
+.kop{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.kop svg{width:96px;height:auto;flex:none}
+.knop{font-family:inherit;font-size:17px;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:16px 12px 18px 11px;padding:5px 14px;cursor:pointer}
+.knop:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+/* telefoonschermen */
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;align-items:start}
+.tel{width:100%;max-width:330px;justify-self:center;background:var(--paper);border:2.5px solid var(--ink);border-radius:34px 30px 36px 28px;padding:16px 14px 12px;display:flex;flex-direction:column;gap:10px;box-shadow:4px 5px 0 var(--card2)}
+.tel .titel{font-size:26px;font-weight:700;line-height:1.1}
+.vak{background:var(--card);border:2px solid var(--ink);border-radius:18px 13px 20px 12px;padding:10px 12px}
+.klein{font-size:14px;color:var(--soft)}
+.balk{display:flex;justify-content:space-around;border-top:2px solid var(--line);padding-top:8px;font-size:14px;color:var(--soft)}
+.balk b{color:var(--ink)}
+.stapnr{font-size:15px;color:var(--soft)}
+.staptekst{font-size:20px;line-height:1.3}
+.podium{position:relative;height:170px}
+.podium svg{position:absolute;inset:auto 0 0 0;margin:auto;width:100%;max-width:260px;height:150px}
+.etiket{position:absolute;left:50%;top:0;font-size:14px;background:var(--paper);border:1.6px solid var(--ink);border-radius:9px 7px 10px 6px;padding:1px 8px;white-space:nowrap;animation:val 6s ease-in infinite}
+.etiket.e2{animation-delay:.9s;margin-left:-70px}
+.etiket.e1{margin-left:-6px}
+@keyframes val{0%{transform:translate(-50%,-10px) rotate(-4deg);opacity:0}12%{opacity:1}45%{transform:translate(-50%,86px) rotate(5deg);opacity:1}55%,100%{transform:translate(-50%,96px) scale(.6);opacity:0}}
+.rij{display:flex;gap:10px;align-items:center}
+.ring{width:66px;height:66px;flex:none}
+.ring circle.loop{stroke-dasharray:163.4;stroke-dashoffset:0;transform:rotate(-90deg);transform-origin:center}
+.volgende{border:2px dashed var(--line);border-radius:14px 10px 15px 9px;padding:6px 10px;font-size:15px;color:var(--soft)}
+.vraag{border:2px solid var(--ink);border-radius:20px 16px 22px 15px;padding:6px 12px;font-size:15px;color:var(--soft)}
+/* set bewegingen */
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+.tegel{background:var(--card);border:2px solid var(--ink);border-radius:18px 12px 20px 11px;padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px}
+.tegel svg{width:100%;height:auto;max-height:110px}
+.tegel b{font-size:21px}
+/* animaties per beweging */
+.vlam{transform-box:fill-box;transform-origin:50% 100%;animation:flakker .5s ease-in-out infinite alternate}
+.vlam.v2{animation-delay:.25s}
+@keyframes flakker{from{transform:scaleY(.8) scaleX(1.05)}to{transform:scaleY(1.15) scaleX(.92)}}
+.spat{fill:var(--ink);animation:spat 1.4s ease-out infinite}
+.spat.s2{animation-delay:.45s}.spat.s3{animation-delay:.9s}
+@keyframes spat{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx,4px),-18px);opacity:0}}
+.damp{animation:damp 3s ease-in-out infinite;opacity:0}
+.damp.d2{animation-delay:1s}.damp.d3{animation-delay:2s}
+@keyframes damp{0%{transform:translateY(6px);opacity:0}30%{opacity:.85}100%{transform:translateY(-16px);opacity:0}}
+.lepel{animation:roer 2.2s linear infinite}
+@keyframes roer{0%{transform:translate(0,0)}25%{transform:translate(9px,2px)}50%{transform:translate(0,4px)}75%{transform:translate(-9px,2px)}100%{transform:translate(0,0)}}
+.bel{fill:none;stroke:var(--ink);stroke-width:1.8;animation:bel 1.6s ease-in infinite;opacity:0}
+.bel.b2{animation-delay:.5s}.bel.b3{animation-delay:1.05s}
+@keyframes bel{0%{transform:translateY(8px) scale(.6);opacity:0}30%{opacity:1}100%{transform:translateY(-6px) scale(1.1);opacity:0}}
+.mes{transform-box:view-box;transform-origin:96px 40px;animation:hak .7s ease-in-out infinite}
+@keyframes hak{0%,100%{transform:translateY(-12px) rotate(-6deg)}50%{transform:translateY(0) rotate(0)}}
+.stukjes{animation:schuif 2.8s steps(4) infinite}
+@keyframes schuif{from{transform:translateX(0)}to{transform:translateX(-24px)}}
+.gloed{fill:var(--warm);animation:gloed 2s ease-in-out infinite alternate}
+@keyframes gloed{from{opacity:.25}to{opacity:.75}}
+.golf{animation:damp 2.4s ease-in-out infinite;opacity:0}
+.golf.g2{animation-delay:.8s}.golf.g3{animation-delay:1.6s}
+.garde{transform-box:view-box;transform-origin:60px 12px;animation:klop .45s ease-in-out infinite alternate}
+@keyframes klop{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+.deksel{animation:deksel 2.6s ease-in-out infinite}
+@keyframes deksel{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(-3px)}90%{transform:translateY(0)}}
+.wijzer{transform-box:view-box;transform-origin:96px 30px;animation:tik 8s steps(12) infinite}
+@keyframes tik{to{transform:rotate(360deg)}}
+.blad{fill:var(--groen);stroke:var(--ink);stroke-width:1.6;animation:dwarrel 3.6s ease-in-out infinite}
+@keyframes dwarrel{0%{transform:translate(18px,-24px) rotate(0);opacity:0}15%{opacity:1}70%{transform:translate(0,0) rotate(160deg);opacity:1}100%{transform:translate(0,0) rotate(180deg);opacity:1}}
+.pan-deksel{animation:deksel 1.8s ease-in-out infinite}
+/* recept openen: titel schrijven */
+.schrijf text{font-family:var(--hand);font-size:30px;font-weight:700;fill:var(--ink);fill-opacity:0;stroke:var(--ink);stroke-width:1;stroke-dasharray:900;stroke-dashoffset:900;animation:schrijf 6s ease-in-out infinite}
+@keyframes schrijf{0%{stroke-dashoffset:900;fill-opacity:0}50%{stroke-dashoffset:0;fill-opacity:0}62%,100%{stroke-dashoffset:0;fill-opacity:1}}
+.lijstje{border:2.5px solid var(--ink);border-radius:12px 8px 14px 7px;height:110px;background:var(--dinner);display:grid;place-items:center;overflow:hidden;animation:inschuif 6s ease-out infinite}
+@keyframes inschuif{0%,8%{transform:translateY(14px) rotate(-2deg);opacity:0}25%,100%{transform:translateY(0) rotate(-1deg);opacity:1}}
+.frits{border:2px dashed var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.frits .k{display:flex;gap:10px;align-items:center}
+.frits svg{width:54px;flex:none}
+.slot{border-top:2px dashed var(--line);padding-top:14px;color:var(--soft)}
+.stil *, .stil *::before{animation-play-state:paused !important}
+@media (prefers-reduced-motion: reduce){*{animation:none !important}.etiket{opacity:1;transform:translate(-50%,60px)}.damp,.bel,.golf{opacity:.7}.schrijf text{stroke-dashoffset:0;fill-opacity:1}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter>
+</defs></svg>
+
+<div class="wrap" id="pagina">
+  <header class="kop">
+    <svg viewBox="0 0 120 100" role="img" aria-label="Het pannetje van Panklaar, met damp">
+      <g class="w">
+        <path class="i damp" d="M48 40 q-5 -7 0 -14 q5 -7 0 -14"/>
+        <path class="i damp d2" d="M60 40 q-5 -7 0 -14 q5 -7 0 -14"/>
+        <path class="i damp d3" d="M72 40 q-5 -7 0 -14 q5 -7 0 -14"/>
+        <path class="f" d="M26 50 h68 q-2 30 -34 30 q-32 0 -34 -30 z"/>
+        <path class="i" d="M94 56 h22"/><path class="i" d="M22 50 h76"/>
+      </g>
+    </svg>
+    <div style="display:flex;flex-direction:column;gap:6px;min-width:0;flex:1">
+      <h1>Panklaar in beweging</h1>
+      <p class="sub">Hetzelfde pen-op-papier als nu. Tijdens het koken beweegt de tekening mee met de stap.</p>
+      <button class="knop" id="stilknop" type="button" aria-pressed="false" style="align-self:flex-start">Beweging pauzeren</button>
+    </div>
+  </header>
+
+  <section>
+    <h2>De kookstand</h2>
+    <div class="duo">
+      <div class="tel" aria-label="Schets: kookstand, stap 2">
+        <div class="stapnr">Spinazierisotto · stap 2 van 10</div>
+        <div class="staptekst">Bak de kip in 1 el olijfolie in 6 tot 8 min rondom gaar.</div>
+        <div class="podium">
+          <span class="etiket e1">300 g kipfilet</span>
+          <span class="etiket e2">1 el olijfolie</span>
+          <svg viewBox="0 0 240 140" aria-hidden="true">
+            <g class="w">
+              <circle class="spat" cx="96" cy="70" r="2.4" style="--dx:-6px"/>
+              <circle class="spat s2" cx="128" cy="68" r="2.2" style="--dx:5px"/>
+              <circle class="spat s3" cx="112" cy="66" r="2" style="--dx:-2px"/>
+              <ellipse class="f" cx="112" cy="80" rx="34" ry="6" style="fill:var(--warm)"/>
+              <path class="f" d="M44 78 h136 q-4 30 -68 30 q-64 0 -68 -30 z"/>
+              <path class="i" d="M180 84 h52"/>
+              <path class="i vlam" d="M96 136 q5 -16 11 -6 q4 -12 9 6" style="stroke:var(--vlam)"/>
+              <path class="i vlam v2" d="M118 136 q5 -16 11 -6 q4 -12 9 6" style="stroke:var(--vlam)"/>
+              <path class="i" d="M84 138 h72"/>
+            </g>
+          </svg>
+        </div>
+        <div class="rij vak">
+          <svg class="ring" viewBox="0 0 66 66" aria-hidden="true">
+            <circle cx="33" cy="33" r="26" fill="none" stroke="var(--line)" stroke-width="5"/>
+            <circle class="loop" id="ringloop" cx="33" cy="33" r="26" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <div><div style="font-size:24px" id="tijd">6:00</div><div class="klein">kip · loopt ook met je telefoon op slot</div></div>
+        </div>
+        <div class="volgende">Straks: snipper 1 ui en 2 tenen knoflook …</div>
+        <div class="vraag">Vraag iets over deze stap …</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <p>Wat er beweegt:</p>
+        <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px">
+          <li>De <b>tekening bij de stap</b>: hier sist de kip in de pan op een vlammetje.</li>
+          <li>De <b>ingrediënten van deze stap</b> vallen als etiketjes de pan in.</li>
+          <li>De <b>timer</b> is een potloodring die leegloopt. Hij gaat ook af als je telefoon op slot is.</li>
+          <li>Naar de <b>volgende stap</b> schuift het papier als een bladzijde opzij.</li>
+        </ul>
+        <p class="sub">De app kiest de tekening zelf aan het werkwoord in de stap ("bak", "roer", "snijd"), zonder AI. Klopt het niet, dan kies je in Bewerken een andere.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Alle bewegingen</h2>
+    <div class="set">
+      <div class="tegel"><svg viewBox="0 0 120 100" aria-hidden="true"><g class="w">
+        <circle class="spat" cx="48" cy="52" r="1.8" style="--dx:-4px"/><circle class="spat s2" cx="64" cy="50" r="1.8" style="--dx:4px"/><circle class="spat s3" cx="56" cy="48" r="1.6"/>
+        <ellipse class="f" cx="56" cy="60" rx="18" ry="4" style="fill:var(--warm)"/>
+        <path class="f" d="M22 58 h68 q-2 16 -34 16 q-32 0 -34 -16 z"/><path class="i" d="M90 62 h24"/>
+        <path class="i vlam" d="M46 96 q3 -10 6 -4 q3 -8 6 4" style="stroke:var(--vlam)"/><path class="i vlam v2" d="M58 96 q3 -10 6 -4 q3 -8 6 4" style="stroke:var(--vlam)"/>
+      </g></svg><b>bakken</b><span class="klein">bak, braad, fruit, schroei</span></div>
+
+      <div class="tegel"><svg viewBox="0 0 120 100" aria-hidden="true"><g class="w">
+        <g class="lepel"><path class="i" d="M62 14 L58 56"/><ellipse class="f" cx="57.5" cy="60" rx="5" ry="3"/></g>
+        <path class="f" d="M22 58 h68 q-2 18 -34 18 q-32 0 -34 -18 z"/><path class="i" d="M90 62 h24"/>
+      </g></svg><b>roeren</b><span class="klein">roer, schep om, meng door</span></div>
+
+      <div class="tegel"><svg viewBox="0 0 120 100" aria-hidden="true"><g class="w">
+        <path class="i damp" d="M46 30 q-4 -6 0 -12 q4 -6 0 -12"/><path class="i damp d2" d="M60 30 q-4 -6 0 -12 q4 -6 0 -12"/><path class="i damp d3" d="M74 30 q-4 -6 0 -12 q4 -6 0 -12"/>
+        <circle class="bel" cx="50" cy="44" r="3"/><circle class="bel b2" cx="62" cy="46" r="2.5"/><circle class="bel b3" cx="70" cy="44" r="3"/>
+        <path class="f" d="M30 40 h60 v34 q0 8 -8 8 h-44 q-8 0 -8 -8 z"/><path class="i" d="M30 46 h-8 M90 46 h8"/>
+      </g></svg><b>koken</b><span class="klein">kook, laat sudderen, blancheer</span></div>
+
+      <div class="tegel"><svg viewBox="0 0 120 100" aria-hidden="true"><g class="w">
+        <rect class="f" x="10" y="64" width="100" height="14" rx="5"/>
+        <g class="stukjes"><rect class="f" x="44" y="56" width="8" height="8" rx="2" style="fill:var(--groen)"/><rect class="f" x="56" y="56" width="8" height="8" rx="2" style="fill:var(--groen)"/><rect class="f" x="68" y="56" width="8" height="8" rx="2" style="fill:var(--groen)"/></g>
+        <g class="mes"><path class="f" d="M78 60 L104 20 q6 -4 4 4 L86 62 z" style="fill:var(--paper)"/><path class="i" d="M104 20 l8 -12"/></g>
+      </g></svg><b>snijden</b><span class="klein">snijd, snipper, hak, rasp</span></div>
+
+      <div class="tegel"><svg viewBox="0 0 120 100" aria-hidden="true"><g class="w">
+        <path class="i golf" d="M44 22 q-4 -5 0 -10 q4 -5 0 -10"/><path class="i golf g2" d="M60 22 q-4 -5 0 -10 q4 -5 0 -10"/><path class="i golf g3" d="M76 22 q-4 -5 0 -10 q4 -5 0 -10"/>
+        <rect class="f" x="22" y="28" width="76" height="62" rx="8"/>
+        <rect class="gloed" x="32" y="46" width="56" height="34" rx="5"/><rect class="i" x="32" y="46" width="56" height="34" rx="5"/>
+        <path class="i" d="M40 38 h40"/><text x="86" y="40" font-size="10" fill="var(--ink)" font-family="inherit">200°</text>
+      </g></svg><b>oven</b><span class="klein">oven, bak af, gratineer</span></div>
+
+      <div class="tegel"><svg viewBox="0 0 120 100" aria-hidden="true"><g class="w">
+        <g class="garde"><path class="i" d="M60 6 v26"/><path class="i" d="M60 32 q-12 18 0 30 q12 -12 0 -30 M60 32 q-5 18 0 30 q5 -12 0 -30"/></g>
+        <path class="f" d="M24 56 h72 q-4 28 -36 28 q-32 0 -36 -28 z"/>
+      </g></svg><b>kloppen</b><span class="klein">klop, mix, pureer</span></div>
+
+      <div class="tegel"><svg viewBox="0 0 120 100" aria-hidden="true"><g class="w">
+        <g class="deksel"><path class="f" d="M18 54 q30 -16 60 0 z"/><path class="i" d="M44 46 v-4 h8 v4"/></g>
+        <path class="f" d="M18 56 h60 q-2 18 -30 18 q-28 0 -30 -18 z"/>
+        <circle class="f" cx="96" cy="30" r="14"/><path class="i wijzer" d="M96 30 v-9"/><path class="i" d="M96 30 h5"/>
+      </g></svg><b>rusten</b><span class="klein">laat rusten, dek af, laat afkoelen</span></div>
+
+      <div class="tegel"><svg viewBox="0 0 120 100" aria-hidden="true"><g class="w">
+        <path class="i damp" d="M52 40 q-4 -6 0 -12 q4 -6 0 -12"/><path class="i damp d2" d="M66 40 q-4 -6 0 -12 q4 -6 0 -12"/>
+        <ellipse class="f" cx="60" cy="72" rx="44" ry="12"/><path class="f" d="M38 70 q22 -28 44 0 z" style="fill:var(--warm)"/>
+        <path class="blad" d="M60 54 q8 -8 12 0 q-6 6 -12 0 z"/>
+      </g></svg><b>opdienen</b><span class="klein">serveer, schep op, garneer</span></div>
+    </div>
+    <p class="sub">Herkent de app geen werkwoord, dan staat het pannetje met wat damp er. Staat "Minder beweging" aan op je iPhone, dan staat alles stil.</p>
+  </section>
+
+  <section>
+    <h2>Start en recept openen</h2>
+    <div class="duo">
+      <div class="tel" aria-label="Schets: startscherm">
+        <div class="titel">Goedemiddag</div>
+        <div class="vak">
+          <div class="klein">Vanavond · Jesse kookt</div>
+          <div style="font-size:21px">Spinazierisotto met kip</div>
+          <div class="klein">40 minuten · begin om 17:50</div>
+        </div>
+        <div class="vak rij"><svg class="ring" viewBox="0 0 66 66" aria-hidden="true" style="width:44px;height:44px"><circle cx="33" cy="33" r="26" fill="none" stroke="var(--line)" stroke-width="6"/><circle class="loop" id="ringloop2" cx="33" cy="33" r="26" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/></svg><div><span id="tijd2">6:00</span> <span class="klein">kip</span></div></div>
+        <div class="vak">Wat zullen we koken?</div>
+        <div class="vak">Recept inladen <span class="klein">foto, tekst of link</span></div>
+        <div class="balk"><b>Start</b><span>Recepten</span><span>Week</span><span>Jij</span></div>
+      </div>
+      <div class="tel" aria-label="Schets: recept openen, de titel wordt geschreven">
+        <div class="lijstje"><svg viewBox="0 0 120 80" style="width:120px" aria-hidden="true"><g class="w"><path class="i damp" d="M52 30 q-4 -6 0 -12 q4 -6 0 -12"/><path class="i damp d2" d="M66 30 q-4 -6 0 -12 q4 -6 0 -12"/><ellipse class="f" cx="60" cy="58" rx="42" ry="11"/><path class="f" d="M36 56 q24 -26 48 0 z" style="fill:var(--groen)"/></g></svg></div>
+        <svg class="schrijf" viewBox="0 0 300 44" style="width:100%;height:auto" role="img" aria-label="Spinazierisotto met kip"><text x="2" y="34">Spinazierisotto met kip</text></svg>
+        <div class="klein">diner · 40 min · 2 personen</div>
+        <div class="vak" style="font-size:16px">Let op: er zit wijn in stap 5. Voor de peuter: laat de wijn weg en neem extra bouillon.</div>
+        <div class="vak">Koken</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>En in Frits</h2>
+    <div class="frits">
+      <div class="k">
+        <svg viewBox="0 0 120 100" aria-hidden="true"><g class="w"><path class="i damp" d="M52 44 q-4 -6 0 -12 q4 -6 0 -12"/><path class="i damp d2" d="M66 44 q-4 -6 0 -12 q4 -6 0 -12"/><path class="f" d="M26 50 h68 q-2 30 -34 30 q-32 0 -34 -30 z"/><path class="i" d="M94 56 h22"/></g></svg>
+        <div><div style="font-size:21px">Vanavond: spinazierisotto</div><div class="klein">Jesse kookt · begin om 17:50 · tik om te koken in Panklaar</div></div>
+      </div>
+      <p class="sub">Zo staat het op Vandaag in Frits, via de koppeling. Wat ontbreekt, staat op de boodschappen in de looproute.</p>
+    </div>
+  </section>
+
+  <p class="slot">Dit is een schets van het ontwerp. Er is nog niets gebouwd. De gerechten, tijden en namen zijn voorbeelden.</p>
+</div>
+
+<script>
+(function(){
+  var stil = false, start = Date.now(), totaal = 360, omtrek = 163.4;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var tijden = [document.getElementById('tijd'), document.getElementById('tijd2')];
+  var ringen = [document.getElementById('ringloop'), document.getElementById('ringloop2')];
+  function zet(){
+    if(stil || reduce) return;
+    var weg = ((Date.now() - start) / 1000) % totaal, rest = Math.ceil(totaal - weg);
+    var t = Math.floor(rest / 60) + ':' + String(rest % 60).padStart(2, '0');
+    tijden.forEach(function(el){ if(el) el.textContent = t; });
+    ringen.forEach(function(el){ if(el) el.style.strokeDashoffset = (omtrek * weg / totaal).toFixed(1); });
+  }
+  setInterval(zet, 1000); zet();
+  var knop = document.getElementById('stilknop'), pagina = document.getElementById('pagina');
+  knop.addEventListener('click', function(){
+    stil = !stil;
+    pagina.classList.toggle('stil', stil);
+    knop.setAttribute('aria-pressed', String(stil));
+    knop.textContent = stil ? 'Beweging weer aan' : 'Beweging pauzeren';
+  });
+})();
+</script>

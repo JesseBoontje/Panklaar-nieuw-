@@ -1,0 +1,179 @@
+<title>Panklaar en Frits</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&display=swap">
+<style>
+/* Layout: schetsboek, één kolom. Eerst wat Panklaar kan, dan wat wringt, dan de koppeling (schets), dan aanvullingen. */
+:root{
+  --papier:#fbf8f1; --potlood:#2f2c28; --grafiet:#6b655c; --lijn:#b9b1a3;
+  --rood:#b8452f; --groen:#3f7a4f; --kaart:#fffdf8; --geel:#f3e6b8;
+  --kop:"Caveat","Segoe Print","Comic Sans MS",cursive;
+  --tekst:"Patrick Hand","Segoe Print","Comic Sans MS",cursive;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --papier:#1f2a24; --potlood:#ecebe4; --grafiet:#b9bdb3; --lijn:#55625a;
+  --rood:#e48a74; --groen:#9fd3a8; --kaart:#26332c; --geel:#4a4a2c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --papier:#1f2a24; --potlood:#ecebe4; --grafiet:#b9bdb3; --lijn:#55625a;
+  --rood:#e48a74; --groen:#9fd3a8; --kaart:#26332c; --geel:#4a4a2c; color-scheme:dark}
+body{background:var(--papier);color:var(--potlood);font-family:var(--tekst);font-size:18px;line-height:1.4}
+.wrap{max-width:760px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:26px}
+h1{font-family:var(--kop);font-size:52px;line-height:1;margin:0;text-wrap:balance}
+h2{font-family:var(--kop);font-size:36px;line-height:1.05;margin:0;text-wrap:balance}
+h3{font-family:var(--kop);font-size:27px;line-height:1.05;margin:0}
+p{margin:0}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:3px}
+section{display:flex;flex-direction:column;gap:12px}
+.sub{color:var(--grafiet)}
+.raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
+.kaart{background:var(--kaart);border:2px solid var(--potlood);border-radius:18px 12px 20px 10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.wring{border:2px dashed var(--rood);border-radius:14px 10px 16px 9px;padding:12px 16px}
+.wring li::marker{color:var(--rood)}
+.schets{overflow-x:auto}
+.schets svg{display:block;width:100%;min-width:520px;height:auto}
+.schets text{font-family:var(--tekst);fill:var(--potlood)}
+.schets .kop{font-family:var(--kop);font-size:28px}
+.schets .klein{font-size:15px;fill:var(--grafiet)}
+.schets .rand{fill:var(--kaart);stroke:var(--potlood);stroke-width:2.5}
+.schets .pijl{fill:none;stroke:var(--potlood);stroke-width:2.2}
+.schets .punt{fill:var(--potlood)}
+.schets .groen{fill:var(--groen)}
+.keus{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.keus .kaart{gap:6px}
+.lab{align-self:flex-start;font-size:15px;border:1.5px solid var(--lijn);border-radius:10px;padding:0 8px;color:var(--grafiet)}
+.lab.advies{border-color:var(--groen);color:var(--groen)}
+.extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px}
+.extra .kaart{border-width:1.5px}
+.hoe{font-size:15px;color:var(--grafiet)}
+.slot{border-top:2px dashed var(--lijn);padding-top:14px;color:var(--grafiet)}
+mark{background:var(--geel);color:inherit;padding:0 3px;border-radius:4px}
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:8px">
+    <h1>Panklaar en Frits</h1>
+    <p class="sub">Panklaar blijft. Hieronder eerst wat er nu al in zit, daarna hoe het met Frits kan samenwerken, en wat er nog bij kan.</p>
+  </header>
+
+  <section>
+    <h2>Wat Panklaar nu al kan</h2>
+    <div class="raster">
+      <div class="kaart">
+        <h3>Recepten</h3>
+        <ul>
+          <li>Bewaren per soort: ontbijt, lunch, lunch to go, diner, bijgerecht, zoet</li>
+          <li>Een foto per recept, zelf gemaakt of door de AI</li>
+          <li>Inladen van een foto (kookboek, tijdschrift, handschrift, tot 3 pagina's), van tekst of van een link</li>
+          <li>Porties omrekenen</li>
+        </ul>
+      </div>
+      <div class="kaart">
+        <h3>Koken</h3>
+        <ul>
+          <li>Kookstand stap voor stap, met een preview van de volgende stap</li>
+          <li>Bij elke stap de hoeveelheden die erbij horen</li>
+          <li>Meerdere timers tegelijk, met een label ("kip", "rijst") en een melding</li>
+          <li>Vragen tijdens het koken: tijd of hoeveelheid komt uit het recept, de rest beantwoordt de AI</li>
+          <li>Tips aanvinken: de tip komt met zijn ingrediënten en een extra stap in het recept</li>
+        </ul>
+      </div>
+      <div class="kaart">
+        <h3>Wie eet mee</h3>
+        <ul>
+          <li>Gezinsleden met richtlijnen van het Voedingscentrum (zwanger, peuter, kind …)</li>
+          <li>De 14 wettelijke allergenen, en je eigen tekst</li>
+          <li>Een waarschuwing als een recept niet past bij wie mee-eet, met een oplossing die in de kookstand terugkomt</li>
+        </ul>
+      </div>
+      <div class="kaart">
+        <h3>Plannen en kopen</h3>
+        <ul>
+          <li>"Wat zullen we koken?": de AI stelt 1 tot 3 recepten voor</li>
+          <li>Voorkeuren (hoe vaak groente, vis of vlees, budget, snel) en je keukenapparatuur</li>
+          <li>Voorraad bijhouden met een foto van de koelkast, of typen</li>
+          <li>Weekplanner, en "week naar boodschappenlijst"</li>
+          <li>Boodschappenlijst per gerecht, waarin dezelfde ingrediënten bij elkaar worden opgeteld</li>
+        </ul>
+      </div>
+      <div class="kaart">
+        <h3>Rondom</h3>
+        <ul>
+          <li>Alles versleuteld op je telefoon, met wachtwoord of 30 dagen ontgrendeld</li>
+          <li>Werkt zonder bereik, behalve de AI</li>
+          <li>Back-up in één bestand</li>
+          <li>AI-kosten per maand, met een seintje bij 20% en 10% van je budget</li>
+          <li>Terugvegen om terug te gaan</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Waar het nu wringt</h2>
+    <div class="wring">
+      <ul>
+        <li><b>Alleen op jouw telefoon.</b> Je vriendin ziet je recepten en het weekmenu niet.</li>
+        <li><b>De AI-sleutel</b> moet je na elk vergrendelen of herladen opnieuw plakken.</li>
+        <li><b>Twee boodschappenlijsten</b>: die van Panklaar en die van Frits, die in de looproute van AH of Vomar staat.</li>
+        <li><b>Frits weet niet wat jullie eten.</b> Op Vandaag staat niet "vanavond: risotto".</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Hoe ze samenwerken</h2>
+    <p>Panklaar blijft een eigen app voor alles rond koken. Frits blijft het huis. Een persoonlijke sleutel verbindt ze, net als bij "Naar Frits" en Siri.</p>
+    <div class="schets" role="img" aria-label="Schets: Panklaar stuurt het weekmenu en wat ontbreekt naar Frits. Frits zet het op Vandaag en op de boodschappen. Afgevinkte boodschappen gaan terug naar de voorraad in Panklaar.">
+      <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+        <defs><marker id="kop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punt" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+        <rect class="rand" x="14" y="30" width="200" height="230" rx="22"/>
+        <text class="kop" x="114" y="68" text-anchor="middle">Panklaar</text>
+        <text x="114" y="100" text-anchor="middle">recepten · kookstand</text>
+        <text x="114" y="124" text-anchor="middle">timers · gezin</text>
+        <text x="114" y="148" text-anchor="middle">weekplanner · voorraad</text>
+        <text class="klein" x="114" y="232" text-anchor="middle">blijft op je telefoon</text>
+        <rect class="rand" x="426" y="30" width="200" height="230" rx="22"/>
+        <text class="kop" x="526" y="68" text-anchor="middle">Frits</text>
+        <text x="526" y="100" text-anchor="middle">Vandaag: vanavond risotto</text>
+        <text x="526" y="124" text-anchor="middle">boodschappen in</text>
+        <text x="526" y="148" text-anchor="middle">de looproute</text>
+        <text class="klein" x="526" y="232" text-anchor="middle">gedeeld met het huis</text>
+        <path class="pijl" d="M222 100 C 300 80, 340 80, 418 100" marker-end="url(#kop)"/>
+        <text x="320" y="70" text-anchor="middle">weekmenu</text>
+        <path class="pijl" d="M222 150 C 300 135, 340 135, 418 150" marker-end="url(#kop)"/>
+        <text x="320" y="125" text-anchor="middle">wat ontbreekt</text>
+        <path class="pijl" d="M418 205 C 340 225, 300 225, 222 205" marker-end="url(#kop)"/>
+        <text x="320" y="248" text-anchor="middle">afgevinkt gekocht → voorraad</text>
+      </svg>
+    </div>
+    <div class="keus">
+      <div class="kaart">
+        <span class="lab advies">mijn advies om mee te beginnen</span>
+        <h3>A. Koppelen</h3>
+        <p>Panklaar blijft zoals hij is en krijgt een knop "Naar Frits". Het weekmenu en wat ontbreekt gaan naar Frits.</p>
+        <p class="hoe">Klein werk. Allergieën en gezinsgegevens blijven op je telefoon.</p>
+      </div>
+      <div class="kaart">
+        <span class="lab">later, als je wilt</span>
+        <h3>B. Samen delen</h3>
+        <p>Panklaar gaat op dezelfde basis als Frits draaien: inloggen met Face ID, recepten gedeeld met het huis, geen eigen AI-sleutel meer.</p>
+        <p class="hoe">Groter werk. De recepten staan dan bij Cloudflare, net als Frits.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Wat er nog bij kan</h2>
+    <div class="extra">
+      <div class="kaart"><h3>Vanavond op Vandaag</h3><p>Frits laat zien wat er vanavond gegeten wordt. Eén tik opent de kookstand in Panklaar.</p><p class="hoe">met A</p></div>
+      <div class="kaart"><h3>Alleen wat ontbreekt</h3><p>Recept min voorraad: alleen wat er echt niet is, gaat op de boodschappen. Bij elk ingrediënt staat voor welk gerecht het is, en het komt in de looproute.</p><p class="hoe">met A</p></div>
+      <div class="kaart"><h3>Gekocht is voorraad</h3><p>Vink je in de winkel iets af in Frits, dan staat het daarna in de voorraad van Panklaar.</p><p class="hoe">met A</p></div>
+      <div class="kaart"><h3>Op tijd beginnen</h3><p>Frits rekent terug van jullie eettijd: "risotto duurt 40 minuten, begin om 17:50". Je krijgt er een melding van.</p><p class="hoe">met A</p></div>
+      <div class="kaart"><h3>AI zonder sleutel plakken</h3><p>Panklaar vraagt de AI via Frits. Dan is er geen sleutel meer nodig in Panklaar, en staan de kosten op één plek.</p><p class="hoe">met A, als extra stap</p></div>
+      <div class="kaart"><h3>Recept delen vanuit WhatsApp of Safari</h3><p>Een link of schermafbeelding van een recept gaat met "Delen" rechtstreeks naar Panklaar, zonder kopiëren en plakken.</p><p class="hoe">met A</p></div>
+      <div class="kaart"><h3>Koken telt mee</h3><p>Wie kookt, krijgt dat als klusje in het huishouden, met werkminuten (de tijd van het recept).</p><p class="hoe">met A</p></div>
+      <div class="kaart"><h3>Samen het weekmenu kiezen</h3><p>Je vriendin ziet de recepten en kan een dag van het weekmenu invullen.</p><p class="hoe">alleen met B</p></div>
+    </div>
+  </section>
+
+  <p class="slot">Dit is wat er in de code van Panklaar staat (versie 42). De voorbeelden, zoals risotto en 17:50, zijn verzonnen om te laten zien hoe het eruitziet. Het zijn niet je echte gegevens. Er is nog niets gebouwd.</p>
+</div>
