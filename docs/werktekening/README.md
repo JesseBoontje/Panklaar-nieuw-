@@ -1,6 +1,6 @@
 # Werktekening: de nieuwe Panklaar
 
-Gemaakt op 18 november 2026 (Opus; Fable is tot 1 december niet beschikbaar). **Er is nog niets gebouwd.** Deze werktekening hoort bij deze repo, `JesseBoontje/Panklaar`.
+Gemaakt op 18 november 2026 (Opus; Fable is tot 1 december niet beschikbaar). **Er is nog niets gebouwd.** Deze werktekening hoort bij deze repo, `JesseBoontje/Panklaar-nieuw-`.
 
 Plaatjes en beweging: `docs/ontwerp-panklaar.html` en https://claude.ai/artifact/LDimB1AyM7pAnAhL13w3kT.
 
@@ -34,7 +34,7 @@ Het advies staat erbij. Tot Jesse antwoordt, geldt het advies als aanname.
 |---|---|---|---|
 | V1 | "Nieuwe Cloudflare": een nieuw account, of een nieuwe Worker in het account Jesseboontje@hotmail.com (bij djez.app)? | Nieuwe Worker in het bestaande account | De sleutel van de cloudsessie werkt daar al, het adres panklaar.djez.app kan, en het Workers-abonnement ($5) geldt al. Een nieuw account vraagt een nieuwe sleutel voor de cloudsessie en mogelijk een tweede abonnement. |
 | V2 | Adres | `panklaar.djez.app` | Kort, en djez.app is al van Jesse. Het eigen domein koppelen doet Jesse zelf (geen DNS-wijziging door een sessie). |
-| V3 | Naam van de nieuwe repo | **Beantwoord**: `JesseBoontje/Panklaar`, privé (aangemaakt door Jesse op 18 november) | De oude staat onder een ander account (`zsj4j2s4df-pixel/panklaar`), dus de naam kon blijven. |
+| V3 | Naam van de nieuwe repo | **Beantwoord**: `JesseBoontje/Panklaar-nieuw-`, privé (aangemaakt door Jesse op 18 november) | Eerst `JesseBoontje/Panklaar`; na de verhuizing van de oude Panklaar naar JesseBoontje heet de oude `JesseBoontje/Panklaar` en deze `Panklaar-nieuw-`. |
 | V4 | Gezinsleden, allergieën en zwangerschap op de nieuwe server? | Ja, alleen zichtbaar voor jullie huis | Anders krijgt de vriendin de waarschuwingen niet. Ze staan dan bij Cloudflare in plaats van alleen op de telefoon. |
 | V5 | Wie ziet een nieuw recept? | Het hele huis | Samen koken is het doel. Privé blijft mogelijk met één tik. |
 | V6 | Waar komen de bewegende plaatjes? | Kookstand (per stap), timers, recept openen en het pannetje bij laden | Daar kijk je tijdens het koken. Met "Minder beweging" op de iPhone staan ze stil. |
