@@ -47,3 +47,8 @@ Het uiterlijk van de oude Panklaar, niet dat van Frits. Pen op papier, wiebelend
 - 2026-11-18: nieuwe repo, privé (gemaakt door Jesse). Na de verhuizing van alle repo's naar JesseBoontje heet hij `JesseBoontje/Panklaar-nieuw-`; de oude Panklaar heet nu `JesseBoontje/Panklaar` (keuze Jesse). De oude repo en app blijven staan.
 - 2026-11-18: uiterlijk blijft hetzelfde, met bewegende kookplaatjes erbij (wens Jesse).
 - 2026-11-18: eerst alleen de werktekening, nog niets bouwen (Jesse). De weeklimiet van het abonnement stond op waarschuwing tot dinsdag 24 november 15:00.
+- 2026-11-18 (avond): antwoorden van Jesse op de open vragen. V1 en V2: een eigen Worker `panklaar` in het account 1aaa91af, op panklaar.djez.app. V7: een eigen inlog met Face ID, los van Frits. V4: gezinsleden, allergieën en zwangerschap op de server, alleen te zien voor het eigen huis en nooit naar Frits.
+- 2026-11-18: de bewegende plaatjes eerder dan P3 (wens Jesse, schets "Panklaar in beweging").
+- 2026-11-18: naar Frits gaan geen recepten, alleen boodschappen. Bij elke regel staat voor welk gerecht hij is en hoeveel (wens Jesse).
+- 2026-11-18: P0/P1 begonnen op de branch `stap/p0-p1-inloggen`. Klaar: de D1-databases `panklaar` (230a7e4a…) en `panklaar-preview` (fe7ba79d…), nog zonder migraties, plus de inlog-server en de inlogschermen uit Frits. Nog te doen: het startscherm, het scherm Jij, de stijl, de tests, de koppeling met Workers Builds en de proeflink. Gestopt op verzoek van Jesse vanwege de weeklimiet; verder na dinsdag 24 november 15:00.
+
