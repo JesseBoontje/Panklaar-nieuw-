@@ -1,0 +1,16 @@
+{
+  "name": "Panklaar",
+  "short_name": "Panklaar",
+  "description": "De kookapp van ons huis: recepten, kookstand en weekmenu.",
+  "lang": "nl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#efe9dd",
+  "theme_color": "#efe9dd",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
