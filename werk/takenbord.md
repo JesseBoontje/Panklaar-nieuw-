@@ -1,6 +1,10 @@
 # Takenbord
 
+Werkwijze: per onderdeel afmaken, dan schatting van het volgende en wachten op Jesse's ja.
+
 | Taak | Wie | Branch | Stand | Volgende stap |
 |---|---|---|---|---|
-| Werktekening afmaken | architect | `werktekening` | wacht op Jesse | Jesse keurt de werktekening; bij ja: pull request naar main |
-| B1 Fundering en inloggen | architect (+ aannemer A: rekenregels) | `stap/p0-p1-inloggen` (half) → wordt `stap/b1-inloggen` | wacht op Jesse | Na akkoord en Jesse's keuze over het verbruik: startscherm (`src/app.tsx` ontbreekt, build faalt nu), Jij, stijl, tests, router per onderdeel |
+| B1a App start weer: startscherm, Jij, huisstijl, router per onderdeel, unit- en rechtentest | architect | `stap/b1-inloggen` (vanaf `stap/p0-p1-inloggen`) | wacht op Jesse | Ja van Jesse |
+| B1b Rekenregels uit de oude app naar `shared/` met tests | aannemer A | `functie/b1-rekenregels` | wacht op Jesse | Kan naast B1a |
+| B1c Proeflink en keuring: Workers Builds (Jesse), migratie op preview, keurmeester, testlink | architect + keurmeester | `stap/b1-inloggen` | wacht op B1a | Jesse koppelt Workers Builds |
+| B1d Live: panklaar.djez.app, welkomstcode, migratie productie, mergen | architect + Jesse | main | wacht op B1c | |
