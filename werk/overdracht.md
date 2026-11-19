@@ -1,6 +1,6 @@
 # Overdrachtsbon
 
-Laatst bijgewerkt: 19 november 2026 (na B1a), door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
+Laatst bijgewerkt: 19 november 2026 (na B1b), door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
 
 ## Waar Jesse om vroeg (zijn woorden)
 "Bouw eerst een werktekening. Bouw daarna op een efficiënte manier Panklaar stap voor stap."
@@ -9,7 +9,7 @@ Laatst bijgewerkt: 19 november 2026 (na B1a), door de Panklaar-architect (sessio
 - Werktekening (akkoord Jesse 19 nov, via pull request op main): `docs/werktekening/` (README met besluiten V1–V8, 01–03, en `04-bouwstappen.md` met B1–B6, aannemers, vaste migratienummers en een keurlijst per stap), `CLAUDE.md`, deze map `werk/`.
 
 ## Wat half is
-- B1 op branch `stap/b1-inloggen` (vanaf main, met de commits van `stap/p0-p1-inloggen`). **B1a af**: startscherm (Thuis), Jij (huisgenoten, uitnodigen, ander apparaat, mailcode, uitloggen), huisstijl `src/stijl.css`, router per onderdeel (`worker/api.ts` + `worker/routes/`), e2e `tests/e2e/inloggen.spec.ts` (12 groen, lokaal met `scripts/e2e-server.ts`). Nog niet gedaan: B1b rekenregels, B1c proeflink + keurmeester, B1d live. Migraties nog niet op preview/productie toegepast. Geen pull request.
+- B1 op branch `stap/b1-inloggen` (vanaf main, met de commits van `stap/p0-p1-inloggen`). **B1a af**: startscherm (Thuis), Jij (huisgenoten, uitnodigen, ander apparaat, mailcode, uitloggen), huisstijl `src/stijl.css`, router per onderdeel (`worker/api.ts` + `worker/routes/`), e2e `tests/e2e/inloggen.spec.ts` (12 groen, lokaal met `scripts/e2e-server.ts`). **B1b af**: `shared/ingredient.ts`, `kookstap.ts`, `boodschappen.ts` met tests op de spinazierisotto (`tests/unit/rekenregels.test.ts`); 150 uitkomsten gelijk aan de oude app.js. `recipeAnswer` komt in B3, de gezinsregels in B4. Nog niet gedaan: B1c proeflink + keurmeester, B1d live. Migraties nog niet op preview/productie toegepast. Geen pull request.
 
 ## Besluiten van Jesse
 - V1 eigen Worker in bestaand account, V2 panklaar.djez.app, V3 repo, V4 gezinsgegevens op de server alleen voor het eigen huis, V7 eigen inlog met Face ID, V8 naar Frits alleen boodschappen (met gerecht en hoeveelheid).
@@ -19,14 +19,15 @@ Laatst bijgewerkt: 19 november 2026 (na B1a), door de Panklaar-architect (sessio
 "Maak per onderdeel af met token inschatting voor volgende dan kies ik of je door mag." Dus: één onderdeel afmaken, overdracht pushen, dan een schatting (klein/middel/groot in verbruik) van het volgende onderdeel geven en wachten op Jesse's ja. Weeklimiet op waarschuwing tot di 24 nov 15:00 (NL).
 
 ## Wacht op Jesse
-- Ja op het volgende onderdeel (B1b of B1c, zie takenbord).
+- Ja op B1c (zie takenbord).
 - Bij B1: Workers Builds koppelen, Email Routing voor panklaar@djez.app, later het domein en de welkomstcode.
 - Bij B5: of de naam van het gerecht van vanavond naar Frits mag (kaart "Vanavond").
 
 ## Eerstvolgende stap
-Jesse kiest B1b (rekenregels naar `shared/`, aannemer of zelf) of B1c (Jesse koppelt Workers Builds, migratie 0001 op `panklaar-preview`, pull request, keurmeester, testlink + proef-koppellink).
+B1c na ja van Jesse (Jesse koppelt Workers Builds, migratie 0001 op `panklaar-preview`, pull request, keurmeester, testlink + proef-koppellink).
 
 ## Valkuilen
+- Oude timerlabels zijn soms vreemd (stap 2 risotto: "olijfolie" i.p.v. "kip"). Bewust gelijk gehouden; verbeteren mag in B3 met Jesse's akkoord (zie ideeen.md).
 - e2e: een `__Host-`-koekje kan Playwright niet zetten op http://localhost; stuur het als Cookie-kop in een request-context.
 - e2e: het tweede huis bestaat alleen via SQL op de lokale testdatabase (inrichten kan maar één keer).
 - Zie `docs/werktekening/04-bouwstappen.md`, onderaan.

@@ -1,0 +1,125 @@
+// Welke ingrediënten bij een kookstap horen, en het label van een timer ("ui en knoflook").
+// Overgenomen uit de oude Panklaar (app.js v42), zonder de werking te veranderen.
+import { parseIng } from "./ingredient.ts";
+
+export interface StapIngredient {
+  /** De hele regel uit de ingrediëntenlijst. */
+  text: string;
+  name: string;
+  /** Plek (woordnummer) in de staptekst waar hij voor het eerst genoemd wordt. */
+  at: number;
+}
+
+const ingSim = (a: string, b: string): boolean =>
+  a === b || (a.length >= 4 && b.includes(a)) || (b.length >= 4 && a.includes(b));
+const wordsOf = (t: string): string[] =>
+  String(t).toLowerCase().replace(/[^a-zà-öø-ÿ]+/g, " ").trim().split(" ").filter(Boolean);
+
+/** Woordjes die in een ingrediëntnaam niets zeggen ("peper en zout"). */
+const ING_SKIP = [
+  "en", "of", "de", "het", "een", "met", "per", "voor", "naar", "uit", "tot", "in", "op", "aan", "bij", "stuks", "stuk",
+  "snufje", "takjes", "takje", "tenen", "teen", "blik", "pak", "bosje", "plakken", "plak",
+];
+/** Bijvoeglijke woorden vooraan zeggen niets over wát het is. */
+const ING_ADJ = [
+  "verse", "vers", "gedroogde", "gemalen", "geraspte", "hele", "kleine", "grote", "rode", "witte", "groene",
+  "zwarte", "gele", "magere", "volle", "gerookte", "gekookte", "gehakte", "fijngehakte", "zoete", "zure", "jonge", "oude",
+];
+
+const ingredientWord = (w: string): string =>
+  w === "uien" ? "ui" : w === "eieren" ? "ei" : /^(?:kip|kipfilets?|kipdij(?:en)?|kippenborst(?:en)?)$/.test(w) ? "kip" : w;
+
+/** Elk ingrediënt dat in deze tekst genoemd wordt, op volgorde van noemen. */
+export function stepIngs(txt: string, list: readonly string[] = []): StapIngredient[] {
+  const words = wordsOf(txt);
+  const out: StapIngredient[] = [];
+  for (const orig of list) {
+    const name = parseIng(String(orig)).name.replace(/\(.*?\)/g, " ");
+    const parts = wordsOf(name)
+      .filter((w) => w.length >= 2 && !ING_SKIP.includes(w) && !ING_ADJ.includes(w))
+      .map(ingredientWord);
+    if (!parts.length) continue;
+    for (let i = 0; i < words.length; i++) {
+      const w = ingredientWord(words[i] ?? "");
+      // Korte namen als "ui" alleen precies; langere mogen buigen.
+      const hit = parts.some((p) => (p.length < 4 || w.length < 4 ? w === p : ingSim(w, p)));
+      if (hit) {
+        out.push({ text: String(orig), name, at: i });
+        break;
+      }
+    }
+  }
+  return out.sort((a, b) => a.at - b.at);
+}
+
+/** Korte naam voor op een timerchip. */
+export function shortName(n: string): string {
+  const w = wordsOf(n.replace(/\(.*?\)/g, " ")).filter((x) => !ING_ADJ.includes(x) && !ING_SKIP.includes(x));
+  return (w[0] ?? "timer").slice(0, 16);
+}
+
+const TIMER_STOP = new Set([
+  "de", "het", "een", "en", "met", "op", "in", "tot", "voor", "van", "aan", "over", "onder", "door", "bij", "naar", "uit",
+  "om", "af", "dan", "nog", "ca", "ong", "circa", "ongeveer", "minstens", "tegen",
+  "kook", "bak", "roer", "snijd", "snij", "meng", "voeg", "laat", "zet", "breng", "verwarm", "gril", "grill", "stoof",
+  "rooster", "klop", "giet", "schep", "prak", "pureer", "marineer", "kruid", "bestrooi", "beleg", "vul", "rol", "week",
+  "spoel", "doe", "maak", "warm", "bereid", "pocheer", "sudder", "blancheer", "fruit", "wok", "stoom", "bind", "proef",
+  "pers", "was", "dep", "snipper", "hak", "rasp", "schil", "laten", "bakken", "koken", "gaar", "beetgaar",
+]);
+
+/** Een woord uit de staptekst als klein label; werkwoorden en stopwoorden overslaan. */
+export function labelFromStep(txt: string, at?: number): string {
+  const clean = (w: string) => w.toLowerCase().replace(/[.,;:!?()]/g, "");
+  const ok = (w: string) =>
+    !!w && !/^\d+$/.test(w) && !/^(min|minuten|minuut|sec|seconden|uur)$/.test(w) && !TIMER_STOP.has(w) && w.length >= 3;
+  const tekst = String(txt);
+  const plek = at ?? tekst.length;
+  const before = tekst.slice(0, plek).split(/\s+/).map(clean).filter(Boolean);
+  for (let i = before.length - 1; i >= 0; i--) {
+    const w = before[i] ?? "";
+    if (ok(w)) return w;
+  }
+  const after = tekst.slice(plek).split(/\s+/).map(clean).filter(Boolean);
+  for (const w of after) if (ok(w)) return w;
+  return "timer";
+}
+
+/**
+ * Benoemt wat bij de getimede handeling de pan in gaat. Kijkt bij "laat bakken" terug naar de laatste
+ * toevoeging, ook in de vorige kookstap. `at` is de plek van de tijd in de staptekst.
+ */
+export function timerLabel(txt: string, list: readonly string[], at?: number, previousSteps: readonly string[] = []): string {
+  const source = String(txt);
+  const plek = at ?? source.length;
+  const actionPattern = /\b(?:bak|kook|rooster|fruit|stoom|gril|grill|stoof|verwarm|sudder|blancheer|wok|frituur|smelt|voeg|doe|schep|giet|leg|laat)\b/gi;
+  function subject(text: string, limit: number): string {
+    const actions = [...text.matchAll(actionPattern)];
+    for (let i = actions.length - 1; i >= 0; i--) {
+      const action = actions[i];
+      if (!action || action.index > limit) continue;
+      const tail = text.slice(action.index + action[0].length, actions[i + 1]?.index ?? text.length);
+      // Een latere zin of bereiding hoort niet meer bij deze handeling.
+      const object = tail.split(/[.;!?](?:\s|$)|\b(?:terwijl|ondertussen|daarna|vervolgens)\b/i)[0] ?? "";
+      // "Bak ui in boter" en "voeg rijst toe aan de ui": het object staat voor het medium.
+      const direct = object.split(/\b(?:in|aan|bij|toe)\b/i)[0] ?? "";
+      const directHits = stepIngs(direct, list);
+      const hits = directHits.length ? directHits : stepIngs(object, list);
+      if (hits.length) return [...new Set(hits.map((h) => shortName(h.name)))].join(" en ");
+      if (/\boven\b/i.test(object) && /verwarm/i.test(action[0])) return "oven";
+    }
+    return "";
+  }
+  const found = subject(source, plek);
+  if (found) return found;
+  if (/\brust(?:en)?\b/i.test(source)) return "rusten";
+  // Alleen terugkijken als de huidige stap zelf geen onderwerp benoemt.
+  const hits = stepIngs(source.slice(0, plek), list);
+  if (hits.length) return [...new Set(hits.map((h) => shortName(h.name)))].join(" en ");
+  for (let i = previousSteps.length - 1; i >= 0; i--) {
+    const vorige = String(previousSteps[i]);
+    const gevonden = subject(vorige, vorige.length);
+    if (gevonden) return gevonden;
+  }
+  if (/\boven\b/i.test(source)) return "oven";
+  return labelFromStep(source, plek);
+}
