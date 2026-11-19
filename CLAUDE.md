@@ -3,7 +3,7 @@
 ## Wat het is
 De kookapp van Jesse en zijn vriendin: recepten, kookstand met timers en bewegende kookplaatjes, gezinsleden met allergieën, weekplanner, voorraad en boodschappen. Een eigen app met een eigen server. Hij werkt met Frits samen, maar alleen via een API-koppeling.
 
-**Stand (18 november 2026): nog niets gebouwd.** Er is alleen een werktekening. Eerst moet Jesse de open vragen in `docs/werktekening/README.md` beantwoorden. Daarna komt stap P0 (`docs/werktekening/04-bouwstappen.md`).
+**Stand (19 november 2026):** de werktekening is af (`docs/werktekening/`, bouwstappen B1–B6 in `04-bouwstappen.md`). Stap B1 (fundering en inloggen) staat half af op de branch `stap/p0-p1-inloggen` en bouwt nog niet. Werkstand en volgende stap: `werk/overdracht.md` en `werk/takenbord.md`.
 
 ## Niet door elkaar halen
 Er zijn drie repo's. Houd ze uit elkaar.
@@ -23,7 +23,7 @@ Er zijn drie repo's. Houd ze uit elkaar.
 Jesse en zijn vriendin, ieder met een eigen account, in één huis. Privé, thuis. Vooral op de iPhone, als app op het beginscherm (PWA). De kookstand moet werken zonder bereik.
 
 ## Jesse
-Vakman in een metaalwerkplaats. Hij werkt alleen op zijn iPhone en leest geen code. Antwoord in het Nederlands, kort, het liefst met een plaatje (schets of tabel), direct en eerlijk, met reden en alternatief. Sluit af met een keuzemenu. Zeg nooit dat iets klaar is zonder het zelf te controleren. Volg de skills `jesse-werkwijze` en `functie-bouwen`.
+Vakman in een metaalwerkplaats. Hij werkt alleen op zijn iPhone en leest geen code. Antwoord in het Nederlands, kort, het liefst met een plaatje (schets of tabel), direct en eerlijk, met reden en alternatief. Sluit af met een keuzemenu. Zeg nooit dat iets klaar is zonder het zelf te controleren. Volg de skills `architect`, `jesse-werkwijze` en `functie-bouwen`. Een nieuwe sessie leest eerst `werk/overdracht.md`.
 
 ## Techniek
 Zie `docs/werktekening/01-opbouw-en-gegevens.md`. In het kort: Vite + Preact + TypeScript (`src/`), één Cloudflare Worker (`worker/`, rechten in `worker/diensten/toegang.ts`), D1, R2 voor foto's, Durable Objects voor timers op slot, web-push, Face ID (passkeys) plus een code per mail, en de AI op de server (Claude voor tekst en foto's, OpenAI alleen voor een receptfoto).
@@ -47,3 +47,8 @@ Het uiterlijk van de oude Panklaar, niet dat van Frits. Pen op papier, wiebelend
 - 2026-11-18: nieuwe repo, privé (gemaakt door Jesse). Na de verhuizing van alle repo's naar JesseBoontje heet hij `JesseBoontje/Panklaar-nieuw-`; de oude Panklaar heet nu `JesseBoontje/Panklaar` (keuze Jesse). De oude repo en app blijven staan.
 - 2026-11-18: uiterlijk blijft hetzelfde, met bewegende kookplaatjes erbij (wens Jesse).
 - 2026-11-18: eerst alleen de werktekening, nog niets bouwen (Jesse). De weeklimiet van het abonnement stond op waarschuwing tot dinsdag 24 november 15:00.
+- 2026-11-18 (avond): antwoorden van Jesse op de open vragen. V1 en V2: een eigen Worker `panklaar` in het account 1aaa91af, op panklaar.djez.app. V7: een eigen inlog met Face ID, los van Frits. V4: gezinsleden, allergieën en zwangerschap op de server, alleen te zien voor het eigen huis en nooit naar Frits.
+- 2026-11-18: de bewegende plaatjes eerder dan P3 (wens Jesse, schets "Panklaar in beweging").
+- 2026-11-18: naar Frits gaan geen recepten, alleen boodschappen. Bij elke regel staat voor welk gerecht hij is en hoeveel (wens Jesse).
+- 2026-11-18: P0/P1 begonnen op de branch `stap/p0-p1-inloggen`. Klaar: de D1-databases `panklaar` (230a7e4a…) en `panklaar-preview` (fe7ba79d…), nog zonder migraties, plus de inlog-server en de inlogschermen uit Frits. Nog te doen: het startscherm, het scherm Jij, de stijl, de tests, de koppeling met Workers Builds en de proeflink. Gestopt op verzoek van Jesse vanwege de weeklimiet; verder na dinsdag 24 november 15:00.
+- 2026-11-19: werktekening afgemaakt. Bouwstappen samengevoegd tot B1–B6 (ongeveer 5 bouwsessies), met keurlijst per stap en vaste migratienummers. V5 en V6 gelden als aanname (advies). Werkmap `werk/` aangemaakt.

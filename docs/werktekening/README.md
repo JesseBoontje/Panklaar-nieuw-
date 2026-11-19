@@ -1,6 +1,6 @@
 # Werktekening: de nieuwe Panklaar
 
-Gemaakt op 18 november 2026 (Opus; Fable is tot 1 december niet beschikbaar). **Er is nog niets gebouwd.** Deze werktekening hoort bij deze repo, `JesseBoontje/Panklaar-nieuw-`.
+Gemaakt op 18 november 2026, afgemaakt op 19 november 2026. **Stand:** de inlog-server en inlogschermen staan half af op de branch `stap/p0-p1-inloggen` (bouwt nog niet). Verder is er niets gebouwd. Deze werktekening hoort bij deze repo, `JesseBoontje/Panklaar-nieuw-`.
 
 Plaatjes en beweging: `docs/ontwerp-panklaar.html` en https://claude.ai/artifact/LDimB1AyM7pAnAhL13w3kT.
 
@@ -24,21 +24,20 @@ Alles wat de oude Panklaar kan, blijft erin. De lijst staat in `docs/panklaar-en
 | `01-opbouw-en-gegevens.md` | Techniek, database, rechten, AI, offline |
 | `02-schermen-en-beweging.md` | Schermen, en de bewegende plaatjes per kookstap |
 | `03-koppeling-frits.md` | Wat er tussen Panklaar en Frits heen en weer gaat |
-| `04-bouwstappen.md` | De volgorde van bouwen, P0 tot en met P8 |
+| `04-bouwstappen.md` | De volgorde van bouwen: B1 tot en met B6, wie wat doet, keurlijst per stap |
 
-## Vragen aan Jesse (open)
+## Vragen aan Jesse
 
-Het advies staat erbij. Tot Jesse antwoordt, geldt het advies als aanname.
-
-| # | Vraag | Advies | Waarom |
+| # | Vraag | Besluit | Bron |
 |---|---|---|---|
-| V1 | "Nieuwe Cloudflare": een nieuw account, of een nieuwe Worker in het account Jesseboontje@hotmail.com (bij djez.app)? | Nieuwe Worker in het bestaande account | De sleutel van de cloudsessie werkt daar al, het adres panklaar.djez.app kan, en het Workers-abonnement ($5) geldt al. Een nieuw account vraagt een nieuwe sleutel voor de cloudsessie en mogelijk een tweede abonnement. |
-| V2 | Adres | `panklaar.djez.app` | Kort, en djez.app is al van Jesse. Het eigen domein koppelen doet Jesse zelf (geen DNS-wijziging door een sessie). |
-| V3 | Naam van de nieuwe repo | **Beantwoord**: `JesseBoontje/Panklaar-nieuw-`, privé (aangemaakt door Jesse op 18 november) | Eerst `JesseBoontje/Panklaar`; na de verhuizing van de oude Panklaar naar JesseBoontje heet de oude `JesseBoontje/Panklaar` en deze `Panklaar-nieuw-`. |
-| V4 | Gezinsleden, allergieën en zwangerschap op de nieuwe server? | Ja, alleen zichtbaar voor jullie huis | Anders krijgt de vriendin de waarschuwingen niet. Ze staan dan bij Cloudflare in plaats van alleen op de telefoon. |
-| V5 | Wie ziet een nieuw recept? | Het hele huis | Samen koken is het doel. Privé blijft mogelijk met één tik. |
-| V6 | Waar komen de bewegende plaatjes? | Kookstand (per stap), timers, recept openen en het pannetje bij laden | Daar kijk je tijdens het koken. Met "Minder beweging" op de iPhone staan ze stil. |
-| V7 | Een eigen inlog (Face ID op het Panklaar-adres), of inloggen met Frits? | Eigen inlog | Past bij "een hele eigen app". Eén keer Face ID instellen per persoon. |
+| V1 | Nieuw Cloudflare-account of nieuwe Worker? | **Beantwoord**: eigen Worker `panklaar` in het bestaande account (1aaa91af…, bij djez.app) | Jesse, 18 nov (advies gevolgd) |
+| V2 | Adres | **Beantwoord**: `panklaar.djez.app` | Jesse, 18 nov |
+| V3 | Naam van de repo | **Beantwoord**: `JesseBoontje/Panklaar-nieuw-`, privé | Jesse, 18 nov |
+| V4 | Gezinsleden, allergieën en zwangerschap op de server? | **Beantwoord**: ja, alleen te zien voor het eigen huis, nooit naar Frits | Jesse, 18 nov |
+| V5 | Wie ziet een nieuw recept? | **Aanname (advies)**: het hele huis; privé met één tik | Advies, Jesse kan omgooien |
+| V6 | Waar komen de bewegende plaatjes? | **Aanname (advies)**: kookstand per stap, timers, recept openen, pannetje bij laden. **Eerder dan gepland**: ze komen al in stap B2 (wens Jesse) | Advies + wens Jesse |
+| V7 | Eigen inlog of inloggen met Frits? | **Beantwoord**: eigen inlog met Face ID, los van Frits | Jesse, 18 nov |
+| V8 | Wat gaat er naar Frits? | **Beantwoord**: alleen boodschappen, met gerecht en hoeveelheid. Nooit recepten of gezinsgegevens. Of de naam van het gerecht van vanavond (kaart "Vanavond", ingang 1 in `03`) ook mag, vraagt de architect bij stap B5 | Jesse, 18 nov |
 
 ## Aannames (Jesse kan ze omgooien)
 
@@ -49,10 +48,14 @@ Het advies staat erbij. Tot Jesse antwoordt, geldt het advies als aanname.
 - A5. Werkt in de keuken zonder bereik: de recepten van het huis staan ook op de telefoon (in een cache), behalve de AI.
 - A6. Geen eigen WhatsApp, geen mail. Delen naar Panklaar (een receptlink of schermafbeelding) gaat via een iPhone-opdracht, zoals "Naar Frits".
 
-## Wat Jesse zelf moet doen (pas bij het bouwen)
+## Wat Jesse zelf moet doen (de architect geeft iPhone-stappen op het moment zelf)
 
-1. ~~De nieuwe repo maken en de Claude-app er toegang toe geven.~~ Gedaan op 18 november.
-2. In Cloudflare de Worker aan de repo koppelen (Workers Builds), zoals bij Frits.
-3. Het domein `panklaar.djez.app` aan de Worker hangen.
-4. Een nieuwe Anthropic-sleutel (in een eigen werkruimte "Panklaar", zodat de kosten apart staan) en een OpenAI-sleutel in het Cloudflare-dashboard zetten.
-5. Het proefadres bij de toegestane adressen van de cloudomgeving laten zetten (een sessie vraagt het).
+| Wanneer | Wat |
+|---|---|
+| ~~18 nov~~ | ~~De repo maken en de Claude-app toegang geven~~ (gedaan) |
+| Stap B1 | In Cloudflare de Worker `panklaar` aan de repo koppelen (Workers Builds) |
+| Stap B1 | Het proefadres goedkeuren bij de toegestane adressen van de cloudomgeving (de sessie vraagt het, Jesse tikt ja) |
+| Stap B1 | Mail versturen vanaf `panklaar@djez.app` aanzetten (Email Routing), voor de reservecode per mail |
+| Stap B1, na akkoord | `panklaar.djez.app` aan de Worker hangen, en de welkomstcode zetten als geheim |
+| Stap B4 | Een Anthropic-sleutel (werkruimte "Panklaar") en een OpenAI-sleutel als geheim zetten |
+| Stap B5 | In Frits een koppelsleutel maken, als de Frits-kant (B22) af is |
