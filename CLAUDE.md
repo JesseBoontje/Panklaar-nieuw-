@@ -3,7 +3,7 @@
 ## Wat het is
 De kookapp van Jesse en zijn vriendin: recepten, kookstand met timers en bewegende kookplaatjes, gezinsleden met allergieën, weekplanner, voorraad en boodschappen. Een eigen app met een eigen server. Hij werkt met Frits samen, maar alleen via een API-koppeling.
 
-**Stand (19 november 2026):** de werktekening is af (`docs/werktekening/`, bouwstappen B1–B6 in `04-bouwstappen.md`). Stap B1 (fundering en inloggen) staat half af op de branch `stap/p0-p1-inloggen` en bouwt nog niet. Werkstand en volgende stap: `werk/overdracht.md` en `werk/takenbord.md`.
+**Stand (19 november 2026):** de werktekening is af (`docs/werktekening/`, bouwstappen B1–B6 in `04-bouwstappen.md`). Stap B1 (fundering en inloggen) staat op de branch `stap/b1-inloggen`: B1a (schermen, stijl, router, tests) en B1b (rekenregels) zijn af en lokaal getest; nog geen proeflink. Werkstand en volgende stap: `werk/overdracht.md` en `werk/takenbord.md`.
 
 ## Niet door elkaar halen
 Er zijn drie repo's. Houd ze uit elkaar.

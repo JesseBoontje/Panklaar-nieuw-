@@ -27,6 +27,7 @@ Laatst bijgewerkt: 19 november 2026 (na B1b), door de Panklaar-architect (sessio
 B1c na ja van Jesse (Jesse koppelt Workers Builds, migratie 0001 op `panklaar-preview`, pull request, keurmeester, testlink + proef-koppellink).
 
 ## Valkuilen
+- Voor Jesse's stap "Cloudflare koppelen" (B1c) ligt al een werkbon van een eerdere sessie: https://claude.ai/artifact/9134piBLqZ3TzXqGmv5CUP (gemeld door de Frits-regie, 19 nov). Eerst lezen en controleren of hij nog klopt (Worker-naam `panklaar`, branch `stap/b1-inloggen`).
 - Oude timerlabels zijn soms vreemd (stap 2 risotto: "olijfolie" i.p.v. "kip"). Bewust gelijk gehouden; verbeteren mag in B3 met Jesse's akkoord (zie ideeen.md).
 - e2e: een `__Host-`-koekje kan Playwright niet zetten op http://localhost; stuur het als Cookie-kop in een request-context.
 - e2e: het tweede huis bestaat alleen via SQL op de lokale testdatabase (inrichten kan maar één keer).
