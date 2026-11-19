@@ -16,6 +16,11 @@ export function json(data: unknown, status = 200, headers: Record<string, string
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
+      // Dezelfde veiligheidsregels als voor de app (public/_headers geldt niet voor /api).
+      "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+      "Strict-Transport-Security": "max-age=31536000",
+      "X-Frame-Options": "DENY",
+      "Referrer-Policy": "no-referrer",
       ...headers,
     },
   });

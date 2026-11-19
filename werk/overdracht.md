@@ -1,6 +1,6 @@
 # Overdrachtsbon
 
-Laatst bijgewerkt: 19 november 2026 (na B1b), door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
+Laatst bijgewerkt: 19 november 2026 (B1c bezig), door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
 
 ## Waar Jesse om vroeg (zijn woorden)
 "Bouw eerst een werktekening. Bouw daarna op een efficiënte manier Panklaar stap voor stap."
@@ -10,6 +10,12 @@ Laatst bijgewerkt: 19 november 2026 (na B1b), door de Panklaar-architect (sessio
 
 ## Wat half is
 - B1 op branch `stap/b1-inloggen` (vanaf main, met de commits van `stap/p0-p1-inloggen`). **B1a af**: startscherm (Thuis), Jij (huisgenoten, uitnodigen, ander apparaat, mailcode, uitloggen), huisstijl `src/stijl.css`, router per onderdeel (`worker/api.ts` + `worker/routes/`), e2e `tests/e2e/inloggen.spec.ts` (12 groen, lokaal met `scripts/e2e-server.ts`). **B1b af**: `shared/ingredient.ts`, `kookstap.ts`, `boodschappen.ts` met tests op de spinazierisotto (`tests/unit/rekenregels.test.ts`); 150 uitkomsten gelijk aan de oude app.js. `recipeAnswer` komt in B3, de gezinsregels in B4. Nog niet gedaan: B1c proeflink + keurmeester, B1d live. Migraties nog niet op preview/productie toegepast. Geen pull request.
+
+## B1c stand
+- Migratie 0001 staat op `panklaar-preview` (19 nov, alleen toegevoegd).
+- Keurmeester heeft B1 lokaal gekeurd: 1–6 goed, 7 en 8 kleine fouten, gerepareerd (navigatietekst 16 px; veiligheidsheaders ook op /api; mailcode-aanvragen verraadt niet meer of een adres bestaat). Fouten 8 bestonden al in de Frits-kopie; aan Jesse melden.
+- Jesse zei "gedaan" op de Cloudflare-werkbon, maar in het account staat nog geen Worker `panklaar` en geen nieuwe bouwsleutel. Wacht op Jesse (schermafbeelding).
+- Nog te doen na koppeling: welkomstcode (SETUP_TOKEN) als geheim op de Worker, proeflink controleren, pull request, testlijst.
 
 ## Besluiten van Jesse
 - V1 eigen Worker in bestaand account, V2 panklaar.djez.app, V3 repo, V4 gezinsgegevens op de server alleen voor het eigen huis, V7 eigen inlog met Face ID, V8 naar Frits alleen boodschappen (met gerecht en hoeveelheid).

@@ -342,9 +342,16 @@ async function mailcodeAanvragen({ request, env }: Ctx): Promise<Response> {
     .bind(email)
     .first<{ id: string; name: string }>();
   // Onbekend adres: hetzelfde antwoord, zodat niemand kan uitproberen wie er in Panklaar zit.
-  const poging = gebruiker
-    ? await maakEnStuurCode(env, gebruiker.id, gebruiker.name, email, "login")
-    : randomToken(16);
+  // Ook als er te veel codes zijn aangevraagd of de mail niet weg kon: hetzelfde antwoord, alleen in het logboek een regel.
+  let poging = randomToken(16);
+  if (gebruiker) {
+    try {
+      poging = await maakEnStuurCode(env, gebruiker.id, gebruiker.name, email, "login");
+    } catch (err) {
+      if (!(err instanceof HttpError)) throw err;
+      console.warn("Panklaar mailcode niet verstuurd", err.status);
+    }
+  }
   return json({ poging } satisfies Poging);
 }
 
