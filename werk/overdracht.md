@@ -17,6 +17,11 @@ Laatst bijgewerkt: 19 november 2026 (B1c bezig, 4 dec), door de Panklaar-archite
 - 4 dec: Worker `panklaar` bestaat sinds 20 nov (account 1aaa91af). Of hij aan de repo hangt (Workers Builds) is nog onbekend: pull request #2 is open en kreeg na 2 minuten geen Cloudflare-check, dus de Worker hangt niet aan de repo. Jesse moet bij de bestaande Worker `panklaar` Settings › Build › Connect doen (niet Create, dan botst de naam). De proxysleutel voor api.cloudflare.com werkt niet meer in deze sessie; de Cloudflare-tool (alleen lezen) wel.
 - Nog te doen na koppeling: welkomstcode (SETUP_TOKEN) als geheim op de Worker, proeflink controleren, pull request, testlijst.
 
+## Belangrijk (4 dec): de oude Panklaar draait nu op panklaar.djez.app
+- Sinds 20 nov is de oude Panklaar verhuisd naar Worker `panklaar` in account 1aaa91af, op panklaar.djez.app (oude repo, commit "Verhuis Panklaar ... (#7)"). Dat is dezelfde Worker die de nieuwe moet worden.
+- Jesse (4 dec): "die kan je overschrijven". Maar de recepten van de oude app staan alleen op de telefoon (localStorage van panklaar.djez.app). Na overschrijven kan niets ze meer lezen, behalve via een back-upbestand.
+- Afspraak/advies: Workers Builds van de Worker `panklaar` omzetten van de oude repo naar Panklaar-nieuw-. Proeflinks testen. Pull request #2 pas naar main als Jesse eerst een back-upbestand uit de oude app heeft bewaard (en liefst pas na B2, waarin het overzetten zit).
+
 ## Besluiten van Jesse
 - V1 eigen Worker in bestaand account, V2 panklaar.djez.app, V3 repo, V4 gezinsgegevens op de server alleen voor het eigen huis, V7 eigen inlog met Face ID, V8 naar Frits alleen boodschappen (met gerecht en hoeveelheid).
 - Aanname (advies): V5 recepten standaard van het hele huis, V6 plekken voor de beweging; beweging al in B2.
