@@ -1,0 +1,98 @@
+// Rekenregels uit de oude Panklaar, nagerekend met de spinazierisotto (2 porties) en de pasta met courgette.
+// De uitkomsten zijn met de hand uitgerekend; de timerlabels zijn wat de oude app (v42) liet zien.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { MEERDERE, telOp } from "../../shared/boodschappen.ts";
+import { fmtNum, ingKey, parseIng, scaleIng } from "../../shared/ingredient.ts";
+import { labelFromStep, stepIngs, timerLabel } from "../../shared/kookstap.ts";
+
+const risotto = JSON.parse(readFileSync(new URL("./voorbeelden/spinazierisotto-met-kip.json", import.meta.url), "utf8")) as {
+  name: string;
+  ingredients: string[];
+  steps: string[];
+};
+const pasta = ["300 g pasta", "2 courgettes", "1 citroen", "2 tenen knoflook", "olijfolie", "parmezaan"];
+
+test("ingrediënt lezen", () => {
+  assert.deepEqual(parseIng("200 g risottorijst (arborio of carnaroli)"), { qty: 200, unit: "g", name: "risottorijst (arborio of carnaroli)" });
+  assert.deepEqual(parseIng("0,5 citroen"), { qty: 0.5, unit: "", name: "citroen" });
+  assert.deepEqual(parseIng("1/2 citroen"), { qty: 0.5, unit: "", name: "citroen" });
+  assert.deepEqual(parseIng("2 tenen knoflook"), { qty: 2, unit: "tenen", name: "knoflook" });
+  assert.deepEqual(parseIng("3 Tl. suiker"), { qty: 3, unit: "tl", name: "suiker" });
+  assert.deepEqual(parseIng("peper en zout"), { qty: null, unit: "", name: "peper en zout" });
+  assert.deepEqual(parseIng("1/0 iets"), { qty: null, unit: "", name: "1/0 iets" });
+});
+
+test("getallen netjes schrijven", () => {
+  assert.equal(fmtNum(2), "2");
+  assert.equal(fmtNum(1.5), "1,5");
+  assert.equal(fmtNum(0.75), "0,8");
+  assert.equal(fmtNum(1800), "1800");
+});
+
+test("risotto van 2 naar 4 porties (keer 2)", () => {
+  const uit = risotto.ingredients.map((t) => scaleIng(t, 4 / 2));
+  assert.equal(uit[1], "400 g risottorijst (arborio of carnaroli)"); // 200 × 2
+  assert.equal(uit[6], "1800 ml kippenbouillon"); // 900 × 2
+  assert.equal(uit[10], "1 citroen"); // 0,5 × 2
+  assert.equal(uit[4], "4 tenen knoflook"); // 2 × 2
+  assert.equal(uit[0], "4 kipfilets (300 g)"); // alleen het getal vooraan, zoals in de oude app
+  assert.equal(uit[12], "peper en zout"); // geen getal: blijft staan
+});
+
+test("risotto van 2 naar 3 porties (keer 1,5)", () => {
+  const uit = risotto.ingredients.map((t) => scaleIng(t, 3 / 2));
+  assert.equal(uit[1], "300 g risottorijst (arborio of carnaroli)"); // 200 × 1,5
+  assert.equal(uit[5], "150 ml witte wijn"); // 100 × 1,5
+  assert.equal(uit[10], "0,8 citroen"); // 0,5 × 1,5 = 0,75, afgerond op één cijfer
+  assert.equal(uit[4], "3 tenen knoflook"); // 2 × 1,5
+});
+
+test("hetzelfde ingrediënt herkennen", () => {
+  assert.equal(ingKey("2 courgettes"), ingKey("1 courgette"));
+  assert.notEqual(ingKey("2 el olijfolie"), ingKey("olijfolie")); // andere eenheid: aparte regel
+});
+
+test("boodschappen van risotto en pasta optellen", () => {
+  let lijst = telOp([], risotto.ingredients, risotto.name);
+  lijst = telOp(lijst, pasta, "Pasta met courgette");
+  const regel = (begin: string) => lijst.filter((b) => b.tekst.endsWith(begin));
+  assert.deepEqual(regel("knoflook"), [{ tekst: "4 tenen knoflook", gerecht: MEERDERE, gedaan: false }]); // 2 + 2
+  assert.deepEqual(regel("citroen"), [{ tekst: "1,5 citroen", gerecht: MEERDERE, gedaan: false }]); // 0,5 + 1
+  assert.equal(regel("olijfolie").length, 2); // "2 el olijfolie" en "olijfolie"
+  assert.deepEqual(regel("courgettes"), [{ tekst: "2 courgettes", gerecht: "Pasta met courgette", gedaan: false }]);
+  assert.equal(lijst.length, risotto.ingredients.length + pasta.length - 2); // knoflook en citroen samengevoegd
+  // Nog een courgette erbij: 2 + 1 = 3.
+  assert.equal(telOp(lijst, ["1 courgette"], "Pasta met courgette").find((b) => b.tekst.includes("courgette"))?.tekst, "3 courgettes");
+});
+
+test("afgevinkte boodschappen tellen niet mee", () => {
+  const lijst = telOp([{ tekst: "1 ui", gerecht: "Soep", gedaan: true }], ["1 ui"], "Risotto");
+  assert.equal(lijst.length, 2);
+  assert.equal(lijst[1]?.tekst, "1 ui");
+});
+
+test("ingrediënten per kookstap", () => {
+  const stap3 = stepIngs(risotto.steps[2] ?? "", risotto.ingredients).map((s) => s.text);
+  assert.deepEqual(stap3, ["1 ui", "2 tenen knoflook", "2 el olijfolie"]);
+});
+
+test("timerlabels zoals in de oude app", () => {
+  // [stap, plek van de tijd, label] voor de risotto, zoals de oude Panklaar ze maakte.
+  const verwacht: [number, string][] = [
+    [1, "olijfolie"],
+    [2, "olijfolie"],
+    [3, "risottorijst"],
+    [5, "kippenbouillon"],
+    [6, "spinazie"],
+    [8, "rusten"],
+  ];
+  for (const [i, label] of verwacht) {
+    const stap = risotto.steps[i] ?? "";
+    const at = /\d+\s*(?:tot\s*\d+\s*)?min/.exec(stap)?.index;
+    assert.equal(timerLabel(stap, risotto.ingredients, at, risotto.steps.slice(0, i)), label, `stap ${i + 1}`);
+  }
+  assert.equal(labelFromStep("Laat 10 min trekken", 5), "trekken");
+  assert.equal(labelFromStep("Kook de eieren 6 min", 15), "eieren");
+});

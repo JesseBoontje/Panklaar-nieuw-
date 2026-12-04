@@ -1,0 +1,14 @@
+{
+  // Alleen om migraties op de proefdatabase te zetten:
+  // npx wrangler d1 migrations apply PREVIEW_DB --remote --config wrangler.preview-migrations.jsonc
+  "name": "panklaar",
+  "account_id": "1aaa91af61ee9076f80653f8a1a554d7",
+  "d1_databases": [
+    {
+      "binding": "PREVIEW_DB",
+      "database_name": "panklaar-preview",
+      "database_id": "fe7ba79d-5045-4c4e-b674-5db6da2e9c47",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

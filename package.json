@@ -1,0 +1,31 @@
+{
+  "name": "panklaar",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "start": "wrangler dev --local-upstream localhost:8787",
+    "build": "npm run typecheck && vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p worker/tsconfig.json --noEmit && tsc -p tests/tsconfig.json --noEmit",
+    "test": "node --test --experimental-strip-types --no-warnings \"tests/unit/**/*.test.ts\"",
+    "test:e2e": "playwright test",
+    "controle": "npm run build && npm test && npm run test:e2e",
+    "db:lokaal": "wrangler d1 migrations apply DB --local"
+  },
+  "dependencies": {
+    "@simplewebauthn/browser": "14.0.0",
+    "@simplewebauthn/server": "14.0.3",
+    "preact": "10.29.8"
+  },
+  "devDependencies": {
+    "@babel/core": "7.29.7",
+    "@cloudflare/workers-types": "5.20261029.1",
+    "@playwright/test": "1.63.0",
+    "@preact/preset-vite": "2.10.6",
+    "@types/node": "22.18.13",
+    "typescript": "5.9.3",
+    "vite": "8.3.5",
+    "wrangler": "4.156.0"
+  }
+}

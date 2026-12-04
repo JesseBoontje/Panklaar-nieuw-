@@ -1,0 +1,129 @@
+/* Huisstijl van de oude Panklaar: pen op papier, wiebelende randen, handschrift. Geen emoji. */
+:root {
+  --paper: #efe9dd; --card: #e7ded0; --card-2: #ded2c0;
+  --ink: #3a302a; --ink-soft: #6e6052; --line: #b8a98f;
+  --cream: #f2ead9; --desk: #d4ccbe; --accent-soft: #7d6650; --fout: #9a3a26;
+  --radius: 26px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #262b28; --card: #2e3431; --card-2: #353c38;
+    --ink: #e9e4d4; --line: #5a615c; --ink-soft: #a8aea2;
+    --cream: #1c211e; --desk: #181d1a; --accent-soft: #c2b191; --fout: #f0a08c;
+  }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+html, body { min-height: 100%; }
+body {
+  background: var(--desk); color: var(--ink); font-size: 18px; line-height: 1.35;
+  font-family: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive;
+}
+svg.defs { position: absolute; width: 0; height: 0; }
+#app { max-width: 430px; margin-inline: auto; min-height: 100vh; min-height: 100dvh; background: var(--paper); }
+
+.scherm { padding: calc(16px + env(safe-area-inset-top, 0px)) 22px calc(110px + env(safe-area-inset-bottom, 0px)); }
+.scherm.midden {
+  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center;
+  align-items: stretch; gap: 16px; text-align: center; padding-bottom: 40px;
+}
+.titel { font-size: 30px; line-height: 1.1; }
+.groot-titel { font-size: 34px; line-height: 1.05; margin-bottom: 14px; }
+.kop .groot-titel { margin-bottom: 0; }
+.kopje { font-size: 19px; color: var(--ink-soft); font-weight: normal; margin: 22px 4px 10px; }
+.lead { font-size: 20px; }
+.zacht { color: var(--ink-soft); font-size: 16px; }
+.naam { font-size: 24px; }
+.versie { text-align: center; margin-top: 18px; font-size: 15px; }
+.met-icoon { display: flex; gap: 10px; align-items: flex-start; text-align: left; }
+.kop { display: flex; align-items: center; gap: 14px; margin: 4px 0 18px; }
+
+/* De getekende rand: het filter zit op een laag erboven, nooit op een vak met invoervelden (Safari). */
+.sketch { position: relative; background: var(--card); border-radius: var(--radius); border: 2px solid transparent; }
+.sketch::before {
+  content: ""; position: absolute; inset: -2px; border: 2px solid var(--ink); border-radius: inherit;
+  pointer-events: none; filter: url(#wobble);
+}
+.sketch.soft::before { border-color: var(--line); }
+.card { padding: 15px 18px; margin-bottom: 14px; text-align: left; }
+.leeg-vak { text-align: center; padding: 26px 18px; }
+.leeg-vak .zacht { margin-top: 8px; }
+.tip { font-size: 16px; }
+
+/* Knoppen: minstens 48 pixels hoog, ook met handschoenen goed te raken. */
+.knop {
+  position: relative; font-family: inherit; font-size: 20px; color: var(--ink); background: var(--card);
+  border: 2px solid var(--ink); border-radius: 16px; padding: 11px 18px; min-height: 48px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; filter: url(#wobble);
+}
+.knop:active { background: var(--card-2); }
+.knop:disabled { opacity: .55; cursor: default; }
+.knop.groot { width: 100%; min-height: 56px; font-size: 22px; background: var(--accent-soft); color: var(--cream); }
+.knop.leeg { background: none; border-color: var(--line); font-size: 18px; }
+.knop.klein { min-height: 48px; font-size: 16px; padding: 8px 12px; }
+.knop.breed { width: 100%; margin-top: 12px; }
+.acties { display: flex; flex-direction: column; gap: 12px; }
+.rij { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+
+.ic { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; }
+
+/* Velden: de rand is een tekening op de achtergrond, geen filter (anders niet aan te tikken op iOS). */
+.formulier { display: flex; flex-direction: column; gap: 14px; }
+.veld { display: flex; flex-direction: column; gap: 5px; text-align: left; }
+.veld > span:first-child { color: var(--ink-soft); font-size: 17px; margin-left: 4px; }
+.invoer { display: block; border: 2px solid var(--line); border-radius: 16px 14px 17px 15px; background: var(--paper); }
+.invoer input {
+  width: 100%; min-width: 0; min-height: 48px; border: none; background: none; outline: none;
+  font-family: inherit; font-size: 20px; color: var(--ink); padding: 10px 14px;
+}
+.invoer:focus-within { border-color: var(--ink); }
+.invoer input::placeholder { color: var(--ink-soft); opacity: .8; }
+.code-invoer { letter-spacing: 6px; text-align: center; }
+.mailcode { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.uitleg { font-size: 16px; }
+
+.fout { display: flex; gap: 8px; align-items: flex-start; color: var(--fout); font-size: 16px; text-align: left; }
+
+/* Het pannetje */
+.merk { display: flex; flex-direction: column; align-items: center; }
+.pannetje { width: 150px; height: 125px; }
+.merk.klein .pannetje { width: 64px; height: 54px; }
+.merk-naam { font-size: 34px; font-weight: 700; letter-spacing: .4px; }
+.pannetje .w { filter: url(#wobble-rough); }
+.pannetje .lijn { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.pannetje .vlak { fill: var(--card-2); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.pannetje .damp { stroke: var(--ink-soft); stroke-width: 2.4; animation: damp 2.6s ease-in-out infinite; }
+.pannetje .d2 { animation-delay: .5s; }
+.pannetje .d3 { animation-delay: 1s; }
+@keyframes damp { 0%, 100% { opacity: .25; transform: translateY(2px); } 50% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .pannetje .damp { animation: none; opacity: .7; } }
+
+/* Huisgenoten */
+.leden { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.leden li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.wie {
+  width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ink); display: flex; align-items: center;
+  justify-content: center; font-size: 20px; flex: none; background: var(--card-2);
+}
+.lid-naam { flex: 1; min-width: 0; }
+.verwijder-vraag { width: 100%; background: var(--card-2); }
+
+.deellink { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; background: var(--paper); }
+.link-tekst { font-family: ui-monospace, Menlo, monospace; font-size: 15px; overflow-wrap: anywhere; color: var(--ink-soft); }
+
+/* Balk onderin */
+.nav {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px;
+  background: color-mix(in srgb, var(--card-2) 75%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  display: flex; justify-content: space-around; border-top: 1.5px solid var(--line);
+  padding: 6px 4px calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 60;
+}
+.nav button {
+  background: none; border: none; color: var(--ink-soft); font-family: inherit; font-size: 16px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 72px; min-height: 52px; padding: 6px;
+}
+.navic { width: 26px; height: 26px; stroke-width: 2; filter: url(#wobble); }
+.nav button.aan { color: var(--ink); }

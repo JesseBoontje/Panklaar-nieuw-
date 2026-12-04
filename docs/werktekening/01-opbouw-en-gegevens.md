@@ -25,12 +25,12 @@ De oude app (`app.js`, versie 42) heeft rekenregels die goed werken. Zet ze om n
 | `scaleIng` | `shared/ingredient.ts` | porties omrekenen |
 | `stepIngs` | `shared/kookstap.ts` | welke hoeveelheden bij een stap horen |
 | `subject`, `labelFromStep`, `timerLabel` | `shared/kookstap.ts` | het label van een timer ("ui en knoflook") |
-| `recipeAnswer` | `shared/kookstap.ts` | vragen over tijd en hoeveelheid zonder AI beantwoorden |
-| `memberRules`, `careFindings`, `memberAllergies` | `shared/gezin.ts` | waarschuwingen per gezinslid |
+| `recipeAnswer` | `shared/kookstap.ts` (in stap B3) | vragen over tijd en hoeveelheid zonder AI beantwoorden |
+| `memberRules`, `careFindings`, `memberAllergies` | `shared/gezin.ts` (in stap B4) | waarschuwingen per gezinslid |
 | `addToList`, boodschappen optellen | `shared/boodschappen.ts` | dezelfde ingrediënten bij elkaar optellen |
 | (nieuw) | `shared/beweging.ts` | welk bewegend plaatje bij een stap hoort (zie 02) |
 
-Rekenwerk narekenen met echte recepten, zoals de spinazierisotto in `recepten/` van de oude repo.
+Overgezet in B1b (19 nov): `ingredient.ts`, `kookstap.ts` (stepIngs, timerLabel, labelFromStep), `boodschappen.ts` (telOp, = addToList zonder opslag). 150 uitkomsten vergeleken met de oude app.js: gelijk. Rekenwerk narekenen met echte recepten, zoals de spinazierisotto in `recepten/` van de oude repo.
 
 ## Database (eerste versie)
 

@@ -1,6 +1,6 @@
 # Overdrachtsbon
 
-Laatst bijgewerkt: 19 november 2026, door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
+Laatst bijgewerkt: 19 november 2026 (B1c bezig, 4 dec), door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
 
 ## Waar Jesse om vroeg (zijn woorden)
 "Bouw eerst een werktekening. Bouw daarna op een efficiënte manier Panklaar stap voor stap."
@@ -9,7 +9,23 @@ Laatst bijgewerkt: 19 november 2026, door de Panklaar-architect (session_01XiEuc
 - Werktekening (akkoord Jesse 19 nov, via pull request op main): `docs/werktekening/` (README met besluiten V1–V8, 01–03, en `04-bouwstappen.md` met B1–B6, aannemers, vaste migratienummers en een keurlijst per stap), `CLAUDE.md`, deze map `werk/`.
 
 ## Wat half is
-- B1 op branch `stap/p0-p1-inloggen` (vorige sessie): inlog-server (passkeys, mailcode, sessies, uitnodigen, koppellink), inlogschermen, migratie `0001_inloggen.sql`, `wrangler.jsonc` met D1 `panklaar` (230a7e4a…) en `panklaar-preview` (fe7ba79d…). Migraties nog niet toegepast. **Build faalt**: `src/app.tsx` ontbreekt. Geen tests. Geen Workers Builds, geen proeflink.
+- B1 op branch `stap/b1-inloggen` (vanaf main, met de commits van `stap/p0-p1-inloggen`). **B1a af**: startscherm (Thuis), Jij (huisgenoten, uitnodigen, ander apparaat, mailcode, uitloggen), huisstijl `src/stijl.css`, router per onderdeel (`worker/api.ts` + `worker/routes/`), e2e `tests/e2e/inloggen.spec.ts` (12 groen, lokaal met `scripts/e2e-server.ts`). **B1b af**: `shared/ingredient.ts`, `kookstap.ts`, `boodschappen.ts` met tests op de spinazierisotto (`tests/unit/rekenregels.test.ts`); 150 uitkomsten gelijk aan de oude app.js. `recipeAnswer` komt in B3, de gezinsregels in B4. Nog niet gedaan: B1c proeflink + keurmeester, B1d live. Migraties nog niet op preview/productie toegepast. Geen pull request.
+
+## B1c stand
+- Migratie 0001 staat op `panklaar-preview` (19 nov, alleen toegevoegd).
+- Keurmeester heeft B1 lokaal gekeurd: 1–6 goed, 7 en 8 kleine fouten, gerepareerd (navigatietekst 16 px; veiligheidsheaders ook op /api; mailcode-aanvragen verraadt niet meer of een adres bestaat). Fouten 8 bestonden al in de Frits-kopie; aan Jesse melden.
+- 4 dec: Worker `panklaar` bestaat sinds 20 nov (account 1aaa91af). Of hij aan de repo hangt (Workers Builds) is nog onbekend: pull request #2 is open en kreeg na 2 minuten geen Cloudflare-check, dus de Worker hangt niet aan de repo. Jesse moet bij de bestaande Worker `panklaar` Settings › Build › Connect doen (niet Create, dan botst de naam). De proxysleutel voor api.cloudflare.com werkt niet meer in deze sessie; de Cloudflare-tool (alleen lezen) wel.
+- Nog te doen na koppeling: welkomstcode (SETUP_TOKEN) als geheim op de Worker, proeflink controleren, pull request, testlijst.
+
+## Belangrijk (4 dec): de oude Panklaar draait nu op panklaar.djez.app
+- Sinds 20 nov is de oude Panklaar verhuisd naar Worker `panklaar` in account 1aaa91af, op panklaar.djez.app (oude repo, commit "Verhuis Panklaar ... (#7)"). Dat is dezelfde Worker die de nieuwe moet worden.
+- Jesse (4 dec): "die kan je overschrijven". Maar de recepten van de oude app staan alleen op de telefoon (localStorage van panklaar.djez.app). Na overschrijven kan niets ze meer lezen, behalve via een back-upbestand.
+- Afspraak/advies: Workers Builds van de Worker `panklaar` omzetten van de oude repo naar Panklaar-nieuw-. Proeflinks testen. Pull request #2 pas naar main als Jesse eerst een back-upbestand uit de oude app heeft bewaard (en liefst pas na B2, waarin het overzetten zit).
+
+## Live zetten (4 dec, Jesse: "Zet meteen live ik hoef geen test versie")
+- Productiedatabase `panklaar`: migratie 0001 toegepast via de Cloudflare-tool (wrangler-proxysleutel werkt niet meer), en in d1_migrations vastgelegd.
+- `wrangler.jsonc` kreeg de route panklaar.djez.app (custom domain), gelijk aan de oude app.
+- Pull request #2 gemerged naar main. Live gaat pas als Jesse Workers Builds van Worker `panklaar` omzet naar Panklaar-nieuw- en het geheim SETUP_TOKEN zet.
 
 ## Besluiten van Jesse
 - V1 eigen Worker in bestaand account, V2 panklaar.djez.app, V3 repo, V4 gezinsgegevens op de server alleen voor het eigen huis, V7 eigen inlog met Face ID, V8 naar Frits alleen boodschappen (met gerecht en hoeveelheid).
@@ -19,13 +35,17 @@ Laatst bijgewerkt: 19 november 2026, door de Panklaar-architect (session_01XiEuc
 "Maak per onderdeel af met token inschatting voor volgende dan kies ik of je door mag." Dus: één onderdeel afmaken, overdracht pushen, dan een schatting (klein/middel/groot in verbruik) van het volgende onderdeel geven en wachten op Jesse's ja. Weeklimiet op waarschuwing tot di 24 nov 15:00 (NL).
 
 ## Wacht op Jesse
-- Ja op het volgende onderdeel (B1a, zie takenbord).
+- Ja op B1c (zie takenbord).
 - Bij B1: Workers Builds koppelen, Email Routing voor panklaar@djez.app, later het domein en de welkomstcode.
 - Bij B5: of de naam van het gerecht van vanavond naar Frits mag (kaart "Vanavond").
 
 ## Eerstvolgende stap
-Na akkoord: branch `stap/b1-inloggen` vanaf main, met de commits van `stap/p0-p1-inloggen` erop. `src/app.tsx` met startscherm, Jij, huisstijl; router per onderdeel (`worker/routes/`); rechtentest en unit-tests; aannemer A port de rekenregels naar `shared/`. Dan Jesse vragen Workers Builds te koppelen.
+B1c na ja van Jesse (Jesse koppelt Workers Builds, migratie 0001 op `panklaar-preview`, pull request, keurmeester, testlink + proef-koppellink).
 
 ## Valkuilen
+- Voor Jesse's stap "Cloudflare koppelen" (B1c) ligt al een werkbon van een eerdere sessie: https://claude.ai/artifact/9134piBLqZ3TzXqGmv5CUP (gemeld door de Frits-regie, 19 nov). Eerst lezen en controleren of hij nog klopt (Worker-naam `panklaar`, branch `stap/b1-inloggen`).
+- Oude timerlabels zijn soms vreemd (stap 2 risotto: "olijfolie" i.p.v. "kip"). Bewust gelijk gehouden; verbeteren mag in B3 met Jesse's akkoord (zie ideeen.md).
+- e2e: een `__Host-`-koekje kan Playwright niet zetten op http://localhost; stuur het als Cookie-kop in een request-context.
+- e2e: het tweede huis bestaat alleen via SQL op de lokale testdatabase (inrichten kan maar één keer).
 - Zie `docs/werktekening/04-bouwstappen.md`, onderaan.
 - De oude Panklaar (`JesseBoontje/Panklaar`) en Frits (`JesseBoontje/frits`) alleen lezen.
