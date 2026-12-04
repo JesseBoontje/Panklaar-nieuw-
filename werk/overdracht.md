@@ -22,6 +22,11 @@ Laatst bijgewerkt: 19 november 2026 (B1c bezig, 4 dec), door de Panklaar-archite
 - Jesse (4 dec): "die kan je overschrijven". Maar de recepten van de oude app staan alleen op de telefoon (localStorage van panklaar.djez.app). Na overschrijven kan niets ze meer lezen, behalve via een back-upbestand.
 - Afspraak/advies: Workers Builds van de Worker `panklaar` omzetten van de oude repo naar Panklaar-nieuw-. Proeflinks testen. Pull request #2 pas naar main als Jesse eerst een back-upbestand uit de oude app heeft bewaard (en liefst pas na B2, waarin het overzetten zit).
 
+## Live zetten (4 dec, Jesse: "Zet meteen live ik hoef geen test versie")
+- Productiedatabase `panklaar`: migratie 0001 toegepast via de Cloudflare-tool (wrangler-proxysleutel werkt niet meer), en in d1_migrations vastgelegd.
+- `wrangler.jsonc` kreeg de route panklaar.djez.app (custom domain), gelijk aan de oude app.
+- Pull request #2 gemerged naar main. Live gaat pas als Jesse Workers Builds van Worker `panklaar` omzet naar Panklaar-nieuw- en het geheim SETUP_TOKEN zet.
+
 ## Besluiten van Jesse
 - V1 eigen Worker in bestaand account, V2 panklaar.djez.app, V3 repo, V4 gezinsgegevens op de server alleen voor het eigen huis, V7 eigen inlog met Face ID, V8 naar Frits alleen boodschappen (met gerecht en hoeveelheid).
 - Aanname (advies): V5 recepten standaard van het hele huis, V6 plekken voor de beweging; beweging al in B2.
