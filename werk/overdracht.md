@@ -14,7 +14,7 @@ Laatst bijgewerkt: 19 november 2026 (B1c bezig, 4 dec), door de Panklaar-archite
 ## B1c stand
 - Migratie 0001 staat op `panklaar-preview` (19 nov, alleen toegevoegd).
 - Keurmeester heeft B1 lokaal gekeurd: 1–6 goed, 7 en 8 kleine fouten, gerepareerd (navigatietekst 16 px; veiligheidsheaders ook op /api; mailcode-aanvragen verraadt niet meer of een adres bestaat). Fouten 8 bestonden al in de Frits-kopie; aan Jesse melden.
-- 4 dec: Worker `panklaar` bestaat sinds 20 nov (account 1aaa91af). Of hij aan de repo hangt (Workers Builds) is nog onbekend: de pull request moet een Cloudflare-check laten zien. De proxysleutel voor api.cloudflare.com werkt niet meer in deze sessie; de Cloudflare-tool (alleen lezen) wel.
+- 4 dec: Worker `panklaar` bestaat sinds 20 nov (account 1aaa91af). Of hij aan de repo hangt (Workers Builds) is nog onbekend: pull request #2 is open en kreeg na 2 minuten geen Cloudflare-check, dus de Worker hangt niet aan de repo. Jesse moet bij de bestaande Worker `panklaar` Settings › Build › Connect doen (niet Create, dan botst de naam). De proxysleutel voor api.cloudflare.com werkt niet meer in deze sessie; de Cloudflare-tool (alleen lezen) wel.
 - Nog te doen na koppeling: welkomstcode (SETUP_TOKEN) als geheim op de Worker, proeflink controleren, pull request, testlijst.
 
 ## Besluiten van Jesse
