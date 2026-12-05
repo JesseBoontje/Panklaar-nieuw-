@@ -43,14 +43,26 @@ export function luister(l: Luisteraar): () => void {
   return () => luisteraars.delete(l);
 }
 
+/** Ook naar de server, zodat er een melding komt als de telefoon op slot is. Zonder bereik: alleen in de app. */
+function naarServer(pad: string, init: RequestInit): void {
+  void fetch(pad, { credentials: "same-origin", ...init }).catch(() => undefined);
+}
+
 export function zetTimer(label: string, minuten: number, recept: string, nu = Date.now()): Timer {
   const t: Timer = { id: `t_${nu}_${Math.random().toString(36).slice(2, 7)}`, label: label.trim().slice(0, 40) || "timer", eind: nu + minuten * 60_000, minuten, recept };
   schrijf([...lees(), t]);
+  naarServer("/api/timers", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: t.id, label: t.label, minuten }),
+  });
   return t;
 }
 
 export function stopTimer(id: string): void {
-  schrijf(lees().filter((t) => t.id !== id));
+  const t = lees().find((x) => x.id === id);
+  schrijf(lees().filter((x) => x.id !== id));
+  if (t && !t.afgegaan) naarServer(`/api/timers/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
 /** Markeert verlopen timers als afgegaan. Geeft de timers terug die nú afgaan (voor het geluid). */

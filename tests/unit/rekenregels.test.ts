@@ -159,3 +159,44 @@ test("kookstand: hoeveelheden van de stap zelf, staptekst omgerekend, timers met
   assert.equal(stapTimer("Laat 1 uur trekken.", [])?.minuten, 60);
   assert.equal(stapTimer("Kook 0 min.", []), null);
 });
+
+test("web-push versleuteling (RFC 8291): de ontvanger kan het bericht weer lezen", async () => {
+  const { versleutel } = await import("../../worker/push.ts");
+  const ontvanger = (await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"])) as CryptoKeyPair;
+  const pub = new Uint8Array((await crypto.subtle.exportKey("raw", ontvanger.publicKey)) as ArrayBuffer);
+  const auth = crypto.getRandomValues(new Uint8Array(16));
+  const tekst = "Timer klaar: knoflook";
+  const body = await versleutel(new TextEncoder().encode(tekst), pub, auth);
+  // Ontsleutelen zoals de telefoon dat doet.
+  const zout = body.slice(0, 16);
+  assert.equal(new DataView(body.buffer).getUint32(16), 4096);
+  assert.equal(body[20], 65);
+  const zenderPub = body.slice(21, 86);
+  const geheim = body.slice(86);
+  const ab = (u: Uint8Array): ArrayBuffer => u.slice().buffer as ArrayBuffer;
+  const hmac = async (k: Uint8Array, d: Uint8Array) =>
+    new Uint8Array(await crypto.subtle.sign("HMAC", await crypto.subtle.importKey("raw", ab(k), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]), ab(d)));
+  const cat = (...d: Uint8Array[]) => Uint8Array.from(d.flatMap((x) => [...x]));
+  const enc = new TextEncoder();
+  const zender = await crypto.subtle.importKey("raw", ab(zenderPub), { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const gedeeld = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: zender }, ontvanger.privateKey, 256));
+  const ikm = await hmac(await hmac(auth, gedeeld), cat(enc.encode("WebPush: info\0"), pub, zenderPub, new Uint8Array([1])));
+  const prk = await hmac(zout, ikm);
+  const cek = (await hmac(prk, cat(enc.encode("Content-Encoding: aes128gcm\0"), new Uint8Array([1])))).slice(0, 16);
+  const nonce = (await hmac(prk, cat(enc.encode("Content-Encoding: nonce\0"), new Uint8Array([1])))).slice(0, 12);
+  const open = new Uint8Array(
+    await crypto.subtle.decrypt({ name: "AES-GCM", iv: ab(nonce) }, await crypto.subtle.importKey("raw", ab(cek), "AES-GCM", false, ["decrypt"]), ab(geheim)),
+  );
+  assert.equal(open[open.length - 1], 2);
+  assert.equal(new TextDecoder().decode(open.slice(0, -1)), tekst);
+});
+
+test("push alleen naar bekende push-diensten", async () => {
+  const { toegestaanEindpunt } = await import("../../worker/push.ts");
+  assert.equal(toegestaanEindpunt("https://web.push.apple.com/QGx"), true);
+  assert.equal(toegestaanEindpunt("https://fcm.googleapis.com/fcm/send/x"), true);
+  assert.equal(toegestaanEindpunt("http://web.push.apple.com/x"), false);
+  assert.equal(toegestaanEindpunt("https://web.push.apple.com.kwaad.example/x"), false);
+  assert.equal(toegestaanEindpunt("https://169.254.169.254/"), false);
+  assert.equal(toegestaanEindpunt("https://web.push.apple.com:8443/x"), false);
+});
