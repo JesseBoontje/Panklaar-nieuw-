@@ -134,3 +134,13 @@ test("afmeting van een foto uit de kop (geen reuzenplaatjes)", async () => {
   const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xc0, 0, 17, 8, 0x03, 0x20, 0x04, 0xb0, 3, 0, 0, 0]);
   assert.deepEqual(afmeting(jpeg, "image/jpeg"), { w: 1200, h: 800 });
 });
+
+test("timer per stap van de risotto (zoals de oude app)", async () => {
+  const { stapTimer } = await import("../../shared/kookstap.ts");
+  const t = (i: number) => stapTimer(risotto.steps[i] ?? "", risotto.ingredients, risotto.steps.slice(0, i));
+  assert.equal(t(0), null); // verwarmen, geen minuten
+  assert.deepEqual(t(1), { minuten: 8, label: "olijfolie" }); // "6 tot 8 min": het getal vlak voor min
+  assert.deepEqual(t(2), { minuten: 3, label: "olijfolie" });
+  assert.deepEqual(t(5), { minuten: 20, label: "kippenbouillon" });
+  assert.deepEqual(t(8), { minuten: 2, label: "rusten" });
+});

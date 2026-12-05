@@ -232,3 +232,32 @@ label.knop { cursor: pointer; }
 }
 .stappen li .stap-tekst { flex: 1; min-width: 0; }
 .stappen li .beweging { width: 96px; height: 80px; margin-left: auto; }
+
+/* Kookstand (B3a) */
+.kookstand {
+  position: fixed; inset: 0; z-index: 80; background: var(--paper); display: flex; flex-direction: column;
+  max-width: 430px; margin-inline: auto; padding-top: env(safe-area-inset-top, 0px);
+}
+.kook-kop { display: flex; justify-content: space-between; align-items: center; padding: 10px 22px; }
+.kook-stap { flex: 1; overflow-y: auto; padding: 4px 22px 16px; display: flex; flex-direction: column; gap: 14px; animation: kook-in .35s ease-out; }
+@keyframes kook-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.beweging.groot { width: 180px; height: 150px; align-self: center; }
+.kook-tekst { font-size: 24px; line-height: 1.35; }
+.kook-hoeveel { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.kook-hoeveel li { border: 2px solid var(--line); border-radius: 12px 9px 13px 8px; padding: 6px 12px; font-size: 18px; background: var(--card); }
+.kook-timer { display: flex; flex-direction: column; gap: 4px; }
+.timers { list-style: none; display: flex; flex-direction: column; }
+.timer { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.timer.klaar { border-color: var(--fout); animation: timer-wiebel .6s ease-in-out 3; }
+@keyframes timer-wiebel { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-1.5deg); } 75% { transform: rotate(1.5deg); } }
+.timer-tekst { flex: 1; display: flex; flex-direction: column; }
+.timer-tijd { font-size: 26px; font-variant-numeric: tabular-nums; }
+.ring { width: 48px; height: 48px; flex: none; }
+.ring-bak { fill: none; stroke: var(--line); stroke-width: 4; }
+.ring-tijd { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; transition: stroke-dasharray 1s linear; }
+.kook-straks { border-top: 1.5px dashed var(--line); padding-top: 10px; opacity: .8; }
+.kook-voet { display: flex; gap: 12px; padding: 10px 22px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1.5px solid var(--line); }
+.kook-voet .knop { flex: 1; }
+.kook-voet .knop.groot { width: auto; flex: 2; }
+.timer-melding { position: fixed; left: 50%; transform: translateX(-50%); top: calc(10px + env(safe-area-inset-top, 0px)); z-index: 90; width: min(400px, calc(100% - 24px)); }
+@media (prefers-reduced-motion: reduce) { .kook-stap, .timer.klaar { animation: none; } }

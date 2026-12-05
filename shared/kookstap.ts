@@ -123,3 +123,20 @@ export function timerLabel(txt: string, list: readonly string[], at?: number, pr
   if (/\boven\b/i.test(source)) return "oven";
   return labelFromStep(source, plek);
 }
+
+export interface StapTimer {
+  minuten: number;
+  label: string;
+}
+
+/**
+ * De timer die bij een stap hoort, zoals de oude app hem voorstelde: het eerste getal direct vóór "min"
+ * ("bak 6 tot 8 min" → 8 min), met het label uit timerLabel. Null als de stap geen minuten noemt.
+ */
+export function stapTimer(stap: string, ingredienten: readonly string[], vorigeStappen: readonly string[] = []): StapTimer | null {
+  const m = /(\d+)\s*(min|minuten|minuut)\b/i.exec(String(stap));
+  if (!m?.[1]) return null;
+  const minuten = parseInt(m[1], 10);
+  if (!minuten || minuten > 600) return null;
+  return { minuten, label: timerLabel(stap, ingredienten, m.index, vorigeStappen) };
+}
