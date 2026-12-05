@@ -39,6 +39,10 @@ Laatst bijgewerkt: 5 december 2026 (B2a live), door de Panklaar-architect (sessi
 - `wrangler.jsonc` kreeg de route panklaar.djez.app (custom domain), gelijk aan de oude app.
 - Pull request #2 gemerged naar main. 4/5 dec: Jesse heeft Workers Builds van Worker `panklaar` omgezet naar Panklaar-nieuw- en SETUP_TOKEN gezet. De koppeling kwam ná de merge, dus een nieuwe commit op main is nodig om de eerste bouw te starten.
 
+## 5 dec, laatste stand
+- Spinazierisotto met kip (uit de oude repo) rechtstreeks in de productiedatabase gezet op verzoek van Jesse (id r_spinazierisotto1, huis). Jesse ziet hem.
+- Jesse: "Volg het plan maar jouw advies". Advies: volgorde blijft B2b → B3 → B4 → B5. Gestopt vanwege de weeklimiet; een nieuwe sessie begint met B2b.
+
 ## Besluiten van Jesse
 - V1 eigen Worker in bestaand account, V2 panklaar.djez.app, V3 repo, V4 gezinsgegevens op de server alleen voor het eigen huis, V7 eigen inlog met Face ID, V8 naar Frits alleen boodschappen (met gerecht en hoeveelheid).
 - Aanname (advies): V5 recepten standaard van het hele huis, V6 plekken voor de beweging; beweging al in B2.
