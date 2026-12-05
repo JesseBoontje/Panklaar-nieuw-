@@ -37,7 +37,7 @@ test("risotto van 2 naar 4 porties (keer 2)", () => {
   assert.equal(uit[6], "1800 ml kippenbouillon"); // 900 × 2
   assert.equal(uit[10], "1 citroen"); // 0,5 × 2
   assert.equal(uit[4], "4 tenen knoflook"); // 2 × 2
-  assert.equal(uit[0], "4 kipfilets (300 g)"); // alleen het getal vooraan, zoals in de oude app
+  assert.equal(uit[0], "4 kipfilets (600 g)"); // het gewicht tussen haakjes rekent mee (keuring 5 dec)
   assert.equal(uit[12], "peper en zout"); // geen getal: blijft staan
 });
 
@@ -47,6 +47,19 @@ test("risotto van 2 naar 3 porties (keer 1,5)", () => {
   assert.equal(uit[5], "150 ml witte wijn"); // 100 × 1,5
   assert.equal(uit[10], "0,8 citroen"); // 0,5 × 1,5 = 0,75, afgerond op één cijfer
   assert.equal(uit[4], "3 tenen knoflook"); // 2 × 1,5
+});
+
+test("enkelvoud en meervoud passen bij de nieuwe hoeveelheid", () => {
+  assert.equal(scaleIng("2 courgettes", 0.5), "1 courgette");
+  assert.equal(scaleIng("1 courgette", 2), "2 courgettes");
+  assert.equal(scaleIng("1 ui", 3), "3 uien");
+  assert.equal(scaleIng("2 uien", 0.5), "1 ui");
+  assert.equal(scaleIng("1 teen knoflook", 2), "2 tenen knoflook");
+  assert.equal(scaleIng("1 snufje nootmuskaat", 2), "2 snufjes nootmuskaat");
+  assert.equal(telOp([], ["1 ui", "1 ui"], "x")[0]?.tekst, "2 uien");
+  assert.equal(scaleIng("1 citroen", 1.5), "1,5 citroen"); // geen heel getal: enkelvoud blijft
+  assert.equal(scaleIng("2 el olijfolie", 2), "4 el olijfolie");
+  assert.equal(ingKey("2 uien"), ingKey("1 ui"));
 });
 
 test("hetzelfde ingrediënt herkennen", () => {
@@ -60,9 +73,10 @@ test("boodschappen van risotto en pasta optellen", () => {
   const regel = (begin: string) => lijst.filter((b) => b.tekst.endsWith(begin));
   assert.deepEqual(regel("knoflook"), [{ tekst: "4 tenen knoflook", gerecht: MEERDERE, gedaan: false }]); // 2 + 2
   assert.deepEqual(regel("citroen"), [{ tekst: "1,5 citroen", gerecht: MEERDERE, gedaan: false }]); // 0,5 + 1
-  assert.equal(regel("olijfolie").length, 2); // "2 el olijfolie" en "olijfolie"
+  assert.deepEqual(regel("olijfolie"), [{ tekst: "2 el olijfolie", gerecht: MEERDERE, gedaan: false }]); // "olijfolie" zonder hoeveelheid valt erin
+  assert.deepEqual(regel("Parmezaanse kaas"), [{ tekst: "50 g Parmezaanse kaas", gerecht: MEERDERE, gedaan: false }]); // "parmezaan" is hetzelfde
   assert.deepEqual(regel("courgettes"), [{ tekst: "2 courgettes", gerecht: "Pasta met courgette", gedaan: false }]);
-  assert.equal(lijst.length, risotto.ingredients.length + pasta.length - 2); // knoflook en citroen samengevoegd
+  assert.equal(lijst.length, risotto.ingredients.length + pasta.length - 4); // knoflook, citroen, olijfolie en parmezaan samengevoegd
   // Nog een courgette erbij: 2 + 1 = 3.
   assert.equal(telOp(lijst, ["1 courgette"], "Pasta met courgette").find((b) => b.tekst.includes("courgette"))?.tekst, "3 courgettes");
 });
@@ -296,7 +310,7 @@ test("voorraad: wat er al is, komt niet op de boodschappenlijst", async () => {
   assert.equal(inVoorraad("2 el olijfolie", ["olijfolie"]), true);
   assert.equal(inVoorraad("peper en zout", ["zout"]), true);
   assert.equal(inVoorraad("200 g verse spinazie", ["spinazie"]), true);
-  assert.equal(inVoorraad("1 ui", ["uien"]), false); // bekend: ui/uien niet samen (zie ideeën)
+  assert.equal(inVoorraad("1 ui", ["uien"]), true); // ui en uien zijn nu hetzelfde
   assert.equal(inVoorraad("2 kipfilets", ["kip"]), false);
   assert.equal(inVoorraad("100 ml room", ["roomboter"]), false);
 });

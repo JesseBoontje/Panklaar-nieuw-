@@ -45,14 +45,53 @@ export function parseIng(text: string): Ingredient {
 
 export function fmtIng(qty: number | null, unit: string, name: string): string {
   if (qty == null) return name;
-  return `${fmtNum(qty)}${unit ? ` ${unit}` : ""} ${name}`.trim();
+  // Bij een heel getal boven 1: meervoud ("2 uien", "2 snufjes").
+  return `${fmtNum(qty)}${passendGetal(`${unit ? ` ${unit}` : ""} ${name}`, 1, Math.round(qty * 100) / 100)}`.trim();
 }
 
 /** Meervoud licht gladstrijken, zodat "courgettes" en "courgette" samenvallen. */
+/** Onregelmatige meervouden (meervoud → enkelvoud). */
+const MEERVOUD: Record<string, string> = {
+  uien: "ui",
+  eieren: "ei",
+  tenen: "teen",
+  tomaten: "tomaat",
+  citroenen: "citroen",
+  limoenen: "limoen",
+  sjalotten: "sjalot",
+  "paprika's": "paprika",
+  "avocado's": "avocado",
+  "mango's": "mango",
+};
+const ENKELVOUD: Record<string, string> = Object.fromEntries(Object.entries(MEERVOUD).map(([m, e]) => [e, m]));
+/** Hetzelfde onder een andere naam (voor optellen en voorraad). */
+const ZELFDE: Record<string, string> = { "parmezaanse kaas": "parmezaan", "geraspte parmezaan": "parmezaan", parmigiano: "parmezaan", "parmigiano reggiano": "parmezaan" };
+
+/** Meervoud licht gladstrijken, zodat "courgettes" en "courgette" (en "uien" en "ui") samenvallen. */
 export function normName(n: string): string {
   let x = String(n).toLowerCase().trim().replace(/\s+/g, " ");
+  x = ZELFDE[x] ?? x;
+  const [eerste = "", ...rest] = x.split(" ");
+  if (MEERVOUD[eerste]) return [MEERVOUD[eerste], ...rest].join(" ");
   if (x.length > 4 && x.endsWith("s")) x = x.slice(0, -1);
   return x;
+}
+
+/** Het eerste woord in enkelvoud of meervoud zetten, passend bij de nieuwe hoeveelheid ("2 courgettes" × ½ → "1 courgette"). */
+function passendGetal(rest: string, oud: number, nieuw: number): string {
+  const m = /^(\s*)(\S+)(.*)$/s.exec(rest);
+  if (!m) return rest;
+  const [, spatie = "", woord = "", staart = ""] = m;
+  const laag = woord.toLowerCase();
+  let ander = woord;
+  if (oud > 1 && nieuw <= 1) {
+    if (MEERVOUD[laag]) ander = MEERVOUD[laag];
+    else if (/[a-z]es$/.test(laag) && laag.length > 4 && /e$/.test(laag.slice(0, -1))) ander = woord.slice(0, -1); // courgettes → courgette
+  } else if (oud <= 1 && nieuw > 1 && Number.isInteger(nieuw)) {
+    if (ENKELVOUD[laag]) ander = ENKELVOUD[laag];
+    else if (/[a-z]e$/.test(laag) && laag.length > 3 && (!UNITS.includes(laag) || laag.endsWith("je"))) ander = `${woord}s`; // courgette → courgettes, snufje → snufjes
+  }
+  return `${spatie}${ander}${staart}`;
 }
 
 /** Sleutel om hetzelfde ingrediënt te herkennen: naam en eenheid. */
@@ -71,13 +110,18 @@ export function scaleIng(txt: string, factor: number): string {
     const b = parseFloat(bereik[2].replace(",", ".")) * factor;
     return `${fmtNum(a)}-${fmtNum(b)}${String(txt).slice(bereik[0].length)}`;
   }
-  return String(txt).replace(/^\s*(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?/, (m, a: string, b?: string) => {
-    let v = parseFloat(a.replace(",", "."));
-    if (b) {
-      const deler = parseFloat(b);
-      if (!deler) return m;
-      v /= deler;
-    }
-    return fmtNum(v * factor);
-  });
+  const m = /^\s*(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?/.exec(String(txt));
+  if (!m?.[1]) return txt;
+  let v = parseFloat(m[1].replace(",", "."));
+  if (m[2]) {
+    const deler = parseFloat(m[2]);
+    if (!deler) return txt;
+    v /= deler;
+  }
+  const nieuw = Math.round(v * factor * 100) / 100;
+  // Een gewicht tussen haakjes rekent mee: "2 kipfilets (300 g)" × 2 → "4 kipfilets (600 g)".
+  const rest = String(txt)
+    .slice(m[0].length)
+    .replace(/\((\d+(?:[.,]\d+)?)\s*(g|gr|gram|kg|ml|cl|dl|l|liter)\)/gi, (_x, g: string, e: string) => `(${fmtNum(parseFloat(g.replace(",", ".")) * factor)} ${e})`);
+  return `${fmtNum(v * factor)}${passendGetal(rest, v, nieuw)}`;
 }
