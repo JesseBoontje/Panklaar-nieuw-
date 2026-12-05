@@ -69,6 +69,10 @@ Laatst bijgewerkt: 5 december 2026 (B3 live), door de Panklaar-architect (sessio
 - Timerlabels: wat er gaar wordt, nooit olie/boter/bouillon/water; "bak hem" kijkt terug (wens Jesse, 5 dec).
 - Keurmeester: goed; gerepareerd: push volgt geen doorverwijzing, telling lopende timers.
 
+## B4a (5 dec, gebouwd)
+- Recept inladen uit link, foto of tekst: worker/routes/inladen.ts, worker/ai.ts (Claude claude-sonnet-5-5 via @anthropic-ai/sdk, structured output, effort low; budget $5/maand/huis in ai_usage, migratie 0004). Link: eerst JSON-LD (schema.org Recipe) zonder AI, anders AI op de paginatekst. Niets wordt bewaard tot de gebruiker het formulier bewaart.
+- Nodig van Jesse: geheim ANTHROPIC_API_KEY in Cloudflare (Worker panklaar › Settings › Variables and Secrets).
+
 ## Eerstvolgende stap
 B4 (AI, gezin, plannen). Oud: B3b: timers die afgaan als de telefoon op slot is (Durable Object + web-push; VAPID-sleutels als geheim door Jesse). Daarna B4. Oude tekst B2b: foto's bij recepten (R2 `panklaar-fotos` aanmaken, upload met soort/grootte-controle, HEIC→JPEG in de app) en de bewegende plaatjes (zie 02-schermen-en-beweging.md). Groot; mogelijk met 2 aannemers (src/beweging/ en worker/routes/fotos.ts). Daarna B3 kookstand.
 

@@ -14,24 +14,28 @@ function regels(tekst: string): string[] {
 /** Een recept maken of bewerken. Ingrediënten en stappen: één per regel. */
 export function ReceptFormulier({
   oud,
+  begin,
   opBewaar,
   opTerug,
   opUitgelogd,
 }: {
   oud?: Recept;
+  /** Vooraf ingevuld, bijvoorbeeld een ingeladen recept. */
+  begin?: ReceptInvoer;
   opBewaar: (r: ReceptInvoer) => Promise<void>;
   opTerug: () => void;
   opUitgelogd: () => void;
 }) {
-  const [naam, zetNaam] = useState(oud?.naam ?? "");
-  const [soort, zetSoort] = useState<Soort>(oud?.soort ?? "diner");
-  const [niveau, zetNiveau] = useState<Niveau>(oud?.niveau ?? "makkelijk");
-  const [minuten, zetMinuten] = useState(oud?.minuten ? String(oud.minuten) : "");
-  const [porties, zetPorties] = useState(oud?.porties ?? 2);
-  const [uitleg, zetUitleg] = useState(oud?.uitleg ?? "");
-  const [ingredienten, zetIngredienten] = useState((oud?.ingredienten ?? []).join("\n"));
-  const [stappen, zetStappen] = useState((oud?.stappen ?? []).join("\n"));
-  const [prive, zetPrive] = useState(oud?.zichtbaar === "private");
+  const bron = oud ?? begin;
+  const [naam, zetNaam] = useState(bron?.naam ?? "");
+  const [soort, zetSoort] = useState<Soort>(bron?.soort ?? "diner");
+  const [niveau, zetNiveau] = useState<Niveau>(bron?.niveau ?? "makkelijk");
+  const [minuten, zetMinuten] = useState(bron?.minuten ? String(bron.minuten) : "");
+  const [porties, zetPorties] = useState(bron?.porties ?? 2);
+  const [uitleg, zetUitleg] = useState(bron?.uitleg ?? "");
+  const [ingredienten, zetIngredienten] = useState((bron?.ingredienten ?? []).join("\n"));
+  const [stappen, zetStappen] = useState((bron?.stappen ?? []).join("\n"));
+  const [prive, zetPrive] = useState(bron?.zichtbaar === "private");
   const [bezig, zetBezig] = useState(false);
   const [fout, zetFout] = useState<string | null>(null);
   const magZichtbaarKiezen = !oud || oud.benMaker;
@@ -71,7 +75,7 @@ export function ReceptFormulier({
           Annuleren
         </button>
       </div>
-      <h1 class="groot-titel">{oud ? "Recept bewerken" : "Nieuw recept"}</h1>
+      <h1 class="groot-titel">{oud ? "Recept bewerken" : begin ? "Ingeladen recept nakijken" : "Nieuw recept"}</h1>
       <form class="formulier" onSubmit={verstuur} noValidate>
         <label class="veld">
           <span>Naam</span>

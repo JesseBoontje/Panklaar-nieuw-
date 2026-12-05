@@ -9,15 +9,21 @@ import { Foutje } from "../onderdelen/Foutje.tsx";
 import { Icoon } from "../onderdelen/Icoon.tsx";
 import { fotoAdres, stuurFoto } from "../foto.ts";
 import { ReceptFormulier } from "./ReceptFormulier.tsx";
+import { ReceptInladen } from "./ReceptInladen.tsx";
 
-type Weergave = { soort: "lijst" } | { soort: "bekijk"; id: string } | { soort: "nieuw" } | { soort: "bewerk"; recept: Recept };
+type Weergave =
+  | { soort: "lijst" }
+  | { soort: "bekijk"; id: string }
+  | { soort: "nieuw"; begin?: ReceptInvoer }
+  | { soort: "bewerk"; recept: Recept }
+  | { soort: "inladen" };
 
 function foutTekst(err: unknown): string {
   return err instanceof ApiFout ? err.message : "Dat lukte niet. Probeer het nog eens.";
 }
 
 /** Recepten: lijst met zoeken en soort, een recept bekijken met porties, maken, bewerken, wissen met Terug. */
-export type ReceptBegin = { soort: "lijst" } | { soort: "nieuw" } | { soort: "bekijk"; id: string };
+export type ReceptBegin = { soort: "lijst" } | { soort: "nieuw" } | { soort: "bekijk"; id: string } | { soort: "inladen" };
 
 export function Recepten({ opUitgelogd, begin }: { opUitgelogd: () => void; begin?: ReceptBegin }) {
   const [weergave, zetWeergave] = useState<Weergave>(begin ?? { soort: "lijst" });
@@ -72,11 +78,21 @@ export function Recepten({ opUitgelogd, begin }: { opUitgelogd: () => void; begi
     }
   }
 
+  if (weergave.soort === "inladen") {
+    return (
+      <ReceptInladen
+        opGevonden={(r) => zetWeergave({ soort: "nieuw", begin: r })}
+        opTerug={() => zetWeergave({ soort: "lijst" })}
+        opUitgelogd={opUitgelogd}
+      />
+    );
+  }
   if (weergave.soort === "nieuw" || weergave.soort === "bewerk") {
     const oud = weergave.soort === "bewerk" ? weergave.recept : undefined;
     return (
       <ReceptFormulier
         oud={oud}
+        begin={weergave.soort === "nieuw" ? weergave.begin : undefined}
         opBewaar={(invoer) => bewaar(invoer, oud)}
         opTerug={() => zetWeergave(oud ? { soort: "bekijk", id: oud.id } : { soort: "lijst" })}
         opUitgelogd={opUitgelogd}
@@ -109,6 +125,10 @@ export function Recepten({ opUitgelogd, begin }: { opUitgelogd: () => void; begi
       <button class="knop groot" type="button" onClick={() => zetWeergave({ soort: "nieuw" })}>
         <Icoon naam="plus" />
         Nieuw recept
+      </button>
+      <button class="knop breed leeg" type="button" onClick={() => zetWeergave({ soort: "inladen" })}>
+        <Icoon naam="link" />
+        Recept inladen (link, foto of tekst)
       </button>
       <Foutje tekst={fout} />
       {kaarten === null ? (

@@ -13,4 +13,10 @@ export interface Env {
   MAIL_VAN?: string;
   /** Geheime welkomstcode waarmee de eerste gebruiker Panklaar inricht. Alleen als geheim instellen. */
   SETUP_TOKEN?: string;
+  /** Sleutel voor Claude (Anthropic). Alleen als geheim instellen. */
+  ANTHROPIC_API_KEY?: string;
+  /** Model voor de AI; standaard claude-sonnet-5-5. */
+  AI_MODEL?: string;
+  /** Maandbudget voor AI per huis in dollar; standaard 5. */
+  AI_BUDGET_DOLLAR?: string;
 }
