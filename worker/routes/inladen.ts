@@ -56,6 +56,9 @@ async function haalPagina(adres: string): Promise<string> {
       }
       continue;
     }
+    if (r.status === 401 || r.status === 403 || r.status === 429) {
+      throw new HttpError(502, "Deze site laat Panklaar niet binnen. Maak een schermafbeelding van het recept en laad die in als foto.");
+    }
     if (!r.ok) throw new HttpError(502, `De pagina gaf een fout (${r.status}).`);
     const type = r.headers.get("Content-Type") ?? "";
     if (!/text\/html|application\/xhtml/i.test(type)) throw new HttpError(415, "Dit is geen webpagina.");
