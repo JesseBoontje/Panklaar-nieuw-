@@ -281,3 +281,9 @@ label.knop { cursor: pointer; }
 .groei { flex: 1; min-width: 0; }
 .boodschappen { list-style: none; display: flex; flex-direction: column; }
 .vinkje.gedaan span { text-decoration: line-through; color: var(--ink-soft); }
+
+/* Vragen tijdens koken (B4d) */
+.kook-vraag { display: flex; gap: 10px; align-items: center; }
+.kook-antwoord { display: flex; flex-direction: column; gap: 6px; }
+.antwoord-tekst { white-space: pre-line; font-size: 19px; }
+.kook-antwoord .rij { justify-content: space-between; align-items: center; margin-top: 0; }

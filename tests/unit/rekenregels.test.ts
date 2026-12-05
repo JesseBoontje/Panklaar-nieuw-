@@ -329,3 +329,11 @@ test("voorraad: wat er al is, komt niet op de boodschappenlijst", async () => {
   assert.equal(inVoorraad("2 kipfilets", ["kip"]), false);
   assert.equal(inVoorraad("100 ml room", ["roomboter"]), false);
 });
+
+test("vragen tijdens koken zonder AI (zoals de oude app)", async () => {
+  const { receptAntwoord } = await import("../../shared/kookstap.ts");
+  const ing = risotto.ingredients.map((r) => scaleIng(r, 2));
+  assert.equal(receptAntwoord("Hoeveel rijst heb ik nodig?", ing, risotto.steps), "400 g risottorijst (arborio of carnaroli)");
+  assert.match(receptAntwoord("Hoe lang moet de spinazie?", ing, risotto.steps) ?? "", /2 min slinken/);
+  assert.equal(receptAntwoord("Kan ik de wijn vervangen?", ing, risotto.steps), null); // dat is voor de AI
+});

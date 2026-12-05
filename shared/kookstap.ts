@@ -199,3 +199,24 @@ export function stapHoeveelheden(stap: string, ingredienten: readonly string[], 
     return regel.replace(/^\s*(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?/, (m) => schaalGetal(m.trim(), factor));
   });
 }
+
+/**
+ * Vragen over hoeveelheid of tijd beantwoorden uit het recept zelf, zonder AI (zoals de oude app, recipeAnswer).
+ * Null als het recept het antwoord niet geeft; dan kan de AI helpen.
+ */
+export function receptAntwoord(vraag: string, ingredienten: readonly string[], stappen: readonly string[]): string | null {
+  const laag = vraag.toLowerCase();
+  if (/waarom|hoezo|waarvoor|kan ik|mag ik|wat als|in plaats van|vervang/.test(laag)) return null;
+  if (/hoeveel|hoe veel|hoeveelheid|gram|aantal|\bml\b|\bgr\b|liter|deciliter|lepel/.test(laag)) {
+    const hits = stepIngs(laag, ingredienten);
+    if (hits.length) return hits.map((h) => h.text).join("\n");
+  }
+  if (/hoe lang|hoelang|hoeveel minuten|tijd/.test(laag)) {
+    const hits = stepIngs(laag, ingredienten);
+    const metTijd = stappen.filter((st) => /\d+\s*(min|minuten|minuut|uur|sec)/i.test(st));
+    const mijn = hits.length ? metTijd.filter((st) => stepIngs(st, hits.map((h) => h.text)).length) : [];
+    const keuze = mijn.length ? mijn : hits.length ? [] : metTijd;
+    if (keuze.length) return keuze.join("\n");
+  }
+  return null;
+}
