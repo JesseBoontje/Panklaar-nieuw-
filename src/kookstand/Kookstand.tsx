@@ -89,7 +89,10 @@ export function Kookstand({ recept, factor, opSluit }: { recept: Recept; factor:
   const hier = stapHoeveelheden(stap, recept.ingredienten, factor);
   const timer = stapTimer(stap, recept.ingredienten, stappen.slice(0, i));
   const [label, zetLabel] = useState("");
-  useEffect(() => zetLabel(timer?.label ?? ""), [i]);
+  useEffect(() => {
+    const l = timer?.label ?? "";
+    zetLabel(l.charAt(0).toLocaleUpperCase("nl-NL") + l.slice(1));
+  }, [i]);
   const alGezet = lopend.some((t) => t.recept === `${recept.id}#${i}`);
   const volgende = stappen[i + 1];
   const laatste = i >= stappen.length - 1;

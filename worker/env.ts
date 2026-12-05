@@ -3,6 +3,8 @@ export interface Env {
   ASSETS: Fetcher;
   /** Foto's bij recepten (R2, niet openbaar). */
   FOTOS?: R2Bucket;
+  /** Wekkers voor timers (Durable Object). */
+  WEKKER?: DurableObjectNamespace<import("./wekker.ts").TimerWekker>;
   /** Beperkt hoe vaak iemand per minuut mag proberen in te loggen. */
   RATE?: RateLimit;
   /** Mail versturen (inlogcodes). Op het gratis plan alleen naar bevestigde adressen. */

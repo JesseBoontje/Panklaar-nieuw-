@@ -1,6 +1,6 @@
 // Panklaar service worker (P0): bewaart de app zelf, zodat hij ook zonder bereik opent.
 // De API gaat altijd naar de server; recepten zonder bereik komen in P3.
-const CACHE = "panklaar-app-v1";
+const CACHE = "panklaar-app-v2";
 const VAST = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (event) => {
@@ -31,5 +31,34 @@ self.addEventListener("fetch", (event) => {
         return antwoord;
       })
       .catch(() => caches.match(event.request).then((r) => r ?? caches.match("/")).then((r) => r ?? Response.error())),
+  );
+});
+
+// Meldingen (B3b): een timer die klaar is, ook als de telefoon op slot is.
+self.addEventListener("push", (event) => {
+  let data = { titel: "Panklaar", tekst: "" };
+  try {
+    data = event.data ? event.data.json() : data;
+  } catch {
+    // geen leesbare inhoud
+  }
+  event.waitUntil(
+    self.registration.showNotification(String(data.titel || "Panklaar").slice(0, 60), {
+      body: String(data.tekst || "").slice(0, 160),
+      icon: "/icon-192.png",
+      badge: "/icon-192.png",
+      tag: "panklaar-timer",
+      renotify: true,
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((ramen) => {
+      for (const r of ramen) if ("focus" in r) return r.focus();
+      return self.clients.openWindow("/");
+    }),
   );
 });

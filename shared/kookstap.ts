@@ -84,8 +84,22 @@ export function labelFromStep(txt: string, at?: number): string {
   return "timer";
 }
 
+/** Waar je in bakt of kookt (olie, boter, water, bouillon, peper en zout): dat is niet wát er gaar wordt. */
+function isMedium(naam: string): boolean {
+  const woorden = wordsOf(naam.replace(/\(.*?\)/g, " ")).filter((w) => !ING_SKIP.includes(w) && !ING_ADJ.includes(w));
+  if (!woorden.length) return false;
+  return woorden.every(
+    (w) => /(?:olie|boter|bouillon|fond)$/.test(w) || ["water", "zout", "peper", "margarine", "ghee", "bakvet", "frituurvet"].includes(w),
+  );
+}
+
+function namen(hits: StapIngredient[]): string {
+  return [...new Set(hits.map((h) => shortName(h.name)))].join(" en ");
+}
+
 /**
- * Benoemt wat bij de getimede handeling de pan in gaat. Kijkt bij "laat bakken" terug naar de laatste
+ * Benoemt wat bij de getimede handeling de pan in gaat (aangepast op verzoek van Jesse, 5 dec: nooit de olie,
+ * boter of bouillon, en "bak hem" kijkt terug naar wat eerder genoemd is). Kijkt bij "laat bakken" terug naar de laatste
  * toevoeging, ook in de vorige kookstap. `at` is de plek van de tijd in de staptekst.
  */
 export function timerLabel(txt: string, list: readonly string[], at?: number, previousSteps: readonly string[] = []): string {
@@ -101,10 +115,15 @@ export function timerLabel(txt: string, list: readonly string[], at?: number, pr
       // Een latere zin of bereiding hoort niet meer bij deze handeling.
       const object = tail.split(/[.;!?](?:\s|$)|\b(?:terwijl|ondertussen|daarna|vervolgens)\b/i)[0] ?? "";
       // "Bak ui in boter" en "voeg rijst toe aan de ui": het object staat voor het medium.
-      const direct = object.split(/\b(?:in|aan|bij|toe)\b/i)[0] ?? "";
-      const directHits = stepIngs(direct, list);
-      const hits = directHits.length ? directHits : stepIngs(object, list);
-      if (hits.length) return [...new Set(hits.map((h) => shortName(h.name)))].join(" en ");
+      const direct = object.split(/\b(?:in|aan|bij|toe|met)\b/i)[0] ?? "";
+      const directHits = stepIngs(direct, list).filter((h) => !isMedium(h.name));
+      const hits = directHits.length ? directHits : stepIngs(object, list).filter((h) => !isMedium(h.name));
+      if (hits.length) return namen(hits);
+      // "bak hem", "fruit ze": wat er eerder in de stap genoemd werd (niet de olie of de bouillon).
+      if (/\b(?:hem|ze|het|die|dat|alles)\b/i.test(direct) || stepIngs(object, list).length) {
+        const eerder = stepIngs(text.slice(0, action.index), list).filter((h) => !isMedium(h.name));
+        if (eerder.length) return namen(eerder);
+      }
       if (/\boven\b/i.test(object) && /verwarm/i.test(action[0])) return "oven";
     }
     return "";
@@ -113,8 +132,8 @@ export function timerLabel(txt: string, list: readonly string[], at?: number, pr
   if (found) return found;
   if (/\brust(?:en)?\b/i.test(source)) return "rusten";
   // Alleen terugkijken als de huidige stap zelf geen onderwerp benoemt.
-  const hits = stepIngs(source.slice(0, plek), list);
-  if (hits.length) return [...new Set(hits.map((h) => shortName(h.name)))].join(" en ");
+  const hits = stepIngs(source.slice(0, plek), list).filter((h) => !isMedium(h.name));
+  if (hits.length) return namen(hits);
   for (let i = previousSteps.length - 1; i >= 0; i--) {
     const vorige = String(previousSteps[i]);
     const gevonden = subject(vorige, vorige.length);

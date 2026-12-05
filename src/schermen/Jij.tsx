@@ -5,6 +5,7 @@ import { Foutje } from "../onderdelen/Foutje.tsx";
 import { Icoon } from "../onderdelen/Icoon.tsx";
 import { Leden } from "../onderdelen/Leden.tsx";
 import { MailCode } from "../onderdelen/MailCode.tsx";
+import { meldingenAan, type MeldingStand, meldingStand } from "../meldingen.ts";
 
 declare const __VERSIE__: string;
 
@@ -52,6 +53,24 @@ export function Jij({ ik, opGewijzigd, opUitgelogd }: { ik: Ik; opGewijzigd: (ik
   const [bezig, zetBezig] = useState<string | null>(null);
   const [fout, zetFout] = useState<string | null>(null);
   const eigenaar = ik.rol === "eigenaar";
+  const [melding, zetMelding] = useState<MeldingStand | null>(null);
+  useEffect(() => {
+    void meldingStand().then(zetMelding).catch(() => zetMelding("kan-niet"));
+  }, []);
+
+  async function zetMeldingenAan() {
+    if (bezig) return;
+    zetBezig("meldingen");
+    zetFout(null);
+    try {
+      await meldingenAan();
+      zetMelding("aan");
+    } catch (err) {
+      opFout(err, "Meldingen aanzetten lukte niet.");
+    } finally {
+      zetBezig(null);
+    }
+  }
 
   function opFout(err: unknown, standaard: string) {
     if (err instanceof ApiFout && err.status === 401) return opUitgelogd();
@@ -147,6 +166,27 @@ export function Jij({ ik, opGewijzigd, opUitgelogd }: { ik: Ik; opGewijzigd: (ik
             terug={() => zetMailOpen(false)}
           />
         )}
+      </section>
+
+      <h2 class="kopje">Meldingen</h2>
+      <section class="sketch card">
+        {melding === "aan" && (
+          <p class="met-icoon">
+            <Icoon naam="check" />
+            <span>Aan. Een timer meldt zich ook als je telefoon op slot is.</span>
+          </p>
+        )}
+        {melding === "uit" && (
+          <button class="knop breed" type="button" disabled={bezig !== null} onClick={() => void zetMeldingenAan()}>
+            <Icoon naam="klok" />
+            {bezig === "meldingen" ? "Even geduld…" : "Meldingen aan voor timers"}
+          </button>
+        )}
+        {melding === "beginscherm" && (
+          <p class="zacht">Meldingen kunnen alleen als Panklaar op je beginscherm staat: tik op Deel › Zet op beginscherm en open hem daar.</p>
+        )}
+        {melding === "geweigerd" && <p class="zacht">Meldingen staan uit. Zet ze aan in Instellingen › Meldingen › Panklaar.</p>}
+        {melding === "kan-niet" && <p class="zacht">Deze browser kan geen meldingen tonen.</p>}
       </section>
 
       <Foutje tekst={fout} />
