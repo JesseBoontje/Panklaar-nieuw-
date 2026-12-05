@@ -9,6 +9,7 @@ import { Inloggen } from "./schermen/Inloggen.tsx";
 import { Jij } from "./schermen/Jij.tsx";
 import { type ReceptBegin, Recepten } from "./schermen/Recepten.tsx";
 import { Thuis } from "./schermen/Thuis.tsx";
+import { bewaarVerzoek, openVerzoek, Toestaan } from "./schermen/Toestaan.tsx";
 import { Week } from "./schermen/Week.tsx";
 import { Uitnodiging } from "./schermen/Uitnodiging.tsx";
 import { Welkom } from "./schermen/Welkom.tsx";
@@ -23,12 +24,15 @@ type Stand =
   | { soort: "nietIngericht" }
   | { soort: "inloggen"; melding: string | null }
   | { soort: "gekoppeld"; ik: Ik }
-  | { soort: "binnen"; ik: Ik };
+  | { soort: "binnen"; ik: Ik }
+  | { soort: "toestaan"; ik: Ik; verzoek: string };
 
-/** Leest een code uit het adres (#welkom=…, #uitnodiging=…, #koppel=…) en haalt hem daarna weg. */
-function codeUitAdres(): { soort: "welkom" | "uitnodiging" | "koppel"; code: string } | null {
+type Soort = "welkom" | "uitnodiging" | "koppel" | "verzoek";
+
+/** Leest een code uit het adres (#welkom=…, #uitnodiging=…, #koppel=…, #verzoek=…) en haalt hem daarna weg. */
+function codeUitAdres(): { soort: Soort; code: string } | null {
   // De welkomstcode kiest Jesse zelf: spaties en andere tekens mogen, dus alles na het =-teken telt.
-  const m = /^#(welkom|uitnodiging|koppel)=(.+)$/i.exec(location.hash);
+  const m = /^#(welkom|uitnodiging|koppel|verzoek)=(.+)$/i.exec(location.hash);
   if (!m?.[1] || !m[2]) return null;
   let code = m[2];
   try {
@@ -39,7 +43,7 @@ function codeUitAdres(): { soort: "welkom" | "uitnodiging" | "koppel"; code: str
   code = code.trim();
   history.replaceState(null, "", location.pathname + location.search);
   if (code.length < 1 || code.length > 200) return null;
-  return { soort: m[1].toLowerCase() as "welkom" | "uitnodiging" | "koppel", code };
+  return { soort: m[1].toLowerCase() as Soort, code };
 }
 
 export function App() {
@@ -56,6 +60,10 @@ export function App() {
 
   async function begin() {
     const uitAdres = codeUitAdres();
+    // Een koppelverzoek van Claude (B7): bewaren tot na het inloggen.
+    if (uitAdres?.soort === "verzoek") {
+      if (/^[A-Za-z0-9_-]{16,64}$/.test(uitAdres.code)) bewaarVerzoek(uitAdres.code);
+    }
     if (uitAdres?.soort === "welkom") return zetStand({ soort: "welkom", code: uitAdres.code });
     if (uitAdres?.soort === "uitnodiging") return zetStand({ soort: "uitnodiging", code: uitAdres.code });
     if (uitAdres?.soort === "koppel") {
@@ -98,7 +106,8 @@ export function App() {
 
   const binnen = (ik: Ik) => {
     zetKopieEigenaar(ik.id);
-    zetStand({ soort: "binnen", ik });
+    const verzoek = openVerzoek();
+    zetStand(verzoek ? { soort: "toestaan", ik, verzoek } : { soort: "binnen", ik });
   };
   const uitgelogd = () => {
     wisKopieen();
@@ -135,6 +144,18 @@ export function App() {
     case "inloggen":
       return (
         <Inloggen melding={stand.melding} opBinnen={binnen} opBinnenViaMail={(ik) => zetStand({ soort: "gekoppeld", ik })} />
+      );
+    case "toestaan":
+      return (
+        <Toestaan
+          verzoek={stand.verzoek}
+          klaar={() => {
+            bewaarVerzoek(null);
+            history.replaceState(null, "", "/");
+            zetStand({ soort: "binnen", ik: stand.ik });
+          }}
+          opUitgelogd={uitgelogd}
+        />
       );
     case "gekoppeld":
       return <Gekoppeld ik={stand.ik} verder={() => binnen(stand.ik)} />;

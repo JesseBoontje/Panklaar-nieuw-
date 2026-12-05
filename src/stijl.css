@@ -287,3 +287,12 @@ label.knop { cursor: pointer; }
 .kook-antwoord { display: flex; flex-direction: column; gap: 6px; }
 .antwoord-tekst { white-space: pre-line; font-size: 19px; overflow-wrap: anywhere; max-height: 40vh; overflow-y: auto; }
 .kook-antwoord .rij { justify-content: space-between; align-items: center; margin-top: 0; }
+
+/* Claude-koppeling (B7) */
+.toestaan .rechten { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.koppelingen { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+.koppelingen li { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.koppelingen li div { display: flex; flex-direction: column; min-width: 0; }
+.adres-rij { display: flex; gap: 10px; align-items: center; margin: 10px 0; }
+.adres { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 15px; }
+.toestaan .titel { overflow-wrap: anywhere; }

@@ -6,13 +6,14 @@ import { fotos } from "./routes/fotos.ts";
 import { gezin } from "./routes/gezin.ts";
 import { plannen } from "./routes/plannen.ts";
 import { inladen } from "./routes/inladen.ts";
+import { koppeling } from "./routes/koppeling.ts";
 import { recepten } from "./routes/recepten.ts";
 import { timers } from "./routes/timers.ts";
 import { vragen } from "./routes/vragen.ts";
 import type { Handler, Onderdeel } from "./routes/typen.ts";
 
 /** Alle onderdelen. Alleen de architect voegt hier een regel toe. */
-const ONDERDELEN: Onderdeel[] = [inloggen, recepten, fotos, timers, inladen, gezin, plannen, vragen];
+const ONDERDELEN: Onderdeel[] = [inloggen, recepten, fotos, timers, inladen, gezin, plannen, vragen, koppeling];
 
 const VAST: Record<string, Handler> = {};
 const MET_ID: [string, RegExp, Handler][] = [];
