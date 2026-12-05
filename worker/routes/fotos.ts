@@ -59,7 +59,7 @@ export function afmeting(b: Uint8Array, soort: string): { w: number; h: number }
 }
 
 /** Leest de body, maar stopt zodra hij te groot wordt (ook zonder Content-Length). */
-async function leesBytes(request: Request, max: number): Promise<Uint8Array> {
+export async function leesBytes(request: Request, max: number): Promise<Uint8Array> {
   const opgegeven = Number(request.headers.get("Content-Length") ?? "0");
   if (opgegeven > max) throw new HttpError(413, "De foto is te groot (maximaal 3 MB).");
   if (!request.body) throw new HttpError(400, "Geen foto ontvangen.");

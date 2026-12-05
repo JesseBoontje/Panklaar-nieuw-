@@ -203,3 +203,55 @@ test("push alleen naar bekende push-diensten", async () => {
   assert.equal(toegestaanEindpunt("https://169.254.169.254/"), false);
   assert.equal(toegestaanEindpunt("https://web.push.apple.com:8443/x"), false);
 });
+
+test("recept uit de receptgegevens van een pagina (JSON-LD, zoals Allerhande en kookblogs)", async () => {
+  const { receptUitPagina, isoMinuten } = await import("../../shared/receptdata.ts");
+  const html = `<html><head><script type="application/ld+json">${JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebPage", name: "x" },
+      {
+        "@type": "Recipe",
+        name: "Pasta met courgette &amp; citroen",
+        recipeYield: "4 personen",
+        totalTime: "PT25M",
+        recipeCategory: "hoofdgerecht",
+        recipeIngredient: ["300 g pasta", "2 courgettes", "1 citroen"],
+        recipeInstructions: [
+          { "@type": "HowToStep", text: "Kook de pasta 9 min." },
+          { "@type": "HowToSection", itemListElement: [{ "@type": "HowToStep", text: "Bak de <b>courgette</b> 6 min." }] },
+        ],
+      },
+    ],
+  })}</script></head></html>`;
+  assert.deepEqual(receptUitPagina(html), {
+    naam: "Pasta met courgette & citroen",
+    porties: 4,
+    minuten: 25,
+    ingredienten: ["300 g pasta", "2 courgettes", "1 citroen"],
+    stappen: ["Kook de pasta 9 min.", "Bak de courgette 6 min."],
+    soort: "diner",
+    uitleg: "",
+  });
+  assert.equal(isoMinuten("PT1H15M"), 75);
+  const metLijst = (instr: unknown, cat: unknown) =>
+    receptUitPagina(`<script type="application/ld+json">${JSON.stringify({ "@type": ["Recipe"], name: "Erwtensoep", recipeYield: ["4", "4 personen"], recipeCategory: cat, recipeIngredient: ["500 g spliterwten"], recipeInstructions: instr })}</script>`);
+  assert.deepEqual(metLijst("1. Week de erwten.\n2. Kook ze 60 min.\n3. Verwarm de oven op 180 gr. C.", ["Soep", "Hoofdgerecht"])?.stappen, [
+    "Week de erwten.",
+    "Kook ze 60 min.",
+    "Verwarm de oven op 180 gr. C.",
+  ]);
+  assert.equal(metLijst("Week de erwten. Kook ze 60 min. Verwarm de oven op 180 gr. C. Klaar.", ["Soep", "Hoofdgerecht"])?.stappen.length, 4);
+  assert.equal(metLijst("x", ["Soep", "Hoofdgerecht"])?.soort, "diner");
+  assert.equal(metLijst("x", "Soep")?.soort, "bijgerecht");
+  assert.equal(receptUitPagina("<html>geen recept</html>"), null);
+});
+
+test("recept inladen: alleen gewone openbare https-adressen", async () => {
+  const { veiligAdres } = await import("../../worker/routes/inladen.ts");
+  assert.ok(veiligAdres("https://www.ah.nl/allerhande/recept/R-R1234/pasta"));
+  assert.ok(veiligAdres("https://www.picnic.app/nl/recepten/risotto"));
+  for (const slecht of ["https://localhost./x", "http://www.ah.nl/x", "https://127.0.0.1/x", "https://localhost/x", "https://[::1]/x", "https://intranet/x", "https://user:pw@ah.nl/x", "https://ah.nl:8443/x", "https://printer.local/x", "ftp://ah.nl/x", "geen adres"]) {
+    assert.equal(veiligAdres(slecht), null, slecht);
+  }
+});
