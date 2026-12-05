@@ -5,4 +5,5 @@ Werkwijze: per onderdeel afmaken, dan schatting van het volgende en wachten op J
 | Taak | Wie | Branch | Stand | Volgende stap |
 |---|---|---|---|---|
 | B1 Fundering en inloggen | architect | (op main) | **live** op panklaar.djez.app (5 dec) | Jesse ingericht (5 dec). Nog: vriendin uitnodigen, mailcode |
-| B2 Recepten, overzetten oude Panklaar, beweging | architect (+ aannemers bewegende plaatjes, overzetten) | `stap/b2-recepten` | wacht op Jesse | Ja van Jesse; eerst back-upbestand van de oude app |
+| B2a Recepten maken/bekijken/porties/bewerken/wissen+Terug, huis/privé | architect | `stap/b2-recepten` | bij keurmeester | Migratie 0002 staat op preview; productie wacht op ja van Jesse (tool weigerde zonder zijn akkoord). Daarna pull request + merge |
+| B2b Foto's (R2) en bewegende plaatjes | — | — | nog niet begonnen | Overzetten oude Panklaar vervalt: Jesse had geen recepten die mee moeten (5 dec) |
