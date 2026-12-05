@@ -22,6 +22,16 @@ test("koken: stappen, hoeveelheden per stap, timer gaat af, zonder bereik verder
   await expect(kook.getByText("Stap 2 van 2")).toBeVisible();
   await expect(kook.getByLabel("Hoeveelheden bij deze stap").locator("li")).toHaveText(["3 tenen knoflook"]); // 2 × 1,5
   await expect(kook.getByLabel("Timer voor")).toHaveValue("Knoflook");
+  // Vraag uit het recept zelf (zonder AI): 3 porties → 300 g rijst.
+  await kook.getByLabel("Vraag over het recept").fill("Hoeveel rijst?");
+  await kook.getByRole("button", { name: "Vragen" }).click();
+  await expect(kook.getByRole("status").filter({ hasText: "Uit het recept" })).toContainText("300 g risottorijst");
+  await kook.getByRole("button", { name: "Weg" }).click();
+  // Een vraag voor de AI: lokaal zonder sleutel een nette melding.
+  await kook.getByLabel("Vraag over het recept").fill("Kan ik de citroen vervangen?");
+  await kook.getByRole("button", { name: "Vragen" }).click();
+  await expect(kook.getByRole("status").filter({ hasText: "Antwoord van de AI" })).toContainText("Anthropic-sleutel ontbreekt");
+  await kook.getByRole("button", { name: "Weg" }).click();
   await kook.getByRole("button", { name: "Zet timer · 3 min" }).click();
   await expect(kook.locator(".timer-tijd")).toHaveText(/^(3:00|2:5\d)$/);
   await page.screenshot({ path: "test-results/kookstand-390.png" });

@@ -2,7 +2,9 @@ import { useEffect, useState } from "preact/hooks";
 import type { Recept } from "../../shared/api.ts";
 import { kiesBeweging } from "../../shared/beweging.ts";
 import { fmtNum } from "../../shared/ingredient.ts";
-import { schaalStap, stapHoeveelheden, stapTimer } from "../../shared/kookstap.ts";
+import { receptAntwoord, schaalStap, stapHoeveelheden, stapTimer } from "../../shared/kookstap.ts";
+import { ApiFout, stuur } from "../api.ts";
+import { scaleIng } from "../../shared/ingredient.ts";
 import { type Gezinslid, waarschuwingen } from "../../shared/gezin.ts";
 import { Beweging } from "../beweging/Beweging.tsx";
 import { Waarschuwingen } from "../schermen/Gezin.tsx";
@@ -97,6 +99,27 @@ export function Kookstand({ recept, factor, gezin = [], opSluit }: { recept: Rec
   }, [i]);
   const alGezet = lopend.some((t) => t.recept === `${recept.id}#${i}`);
   const volgende = stappen[i + 1];
+  const [vraag, zetVraag] = useState("");
+  const [antwoord, zetAntwoord] = useState<{ tekst: string; bron: "recept" | "ai" } | null>(null);
+  const [vraagBezig, zetVraagBezig] = useState(false);
+
+  async function stelVraag(e: Event) {
+    e.preventDefault();
+    const v = vraag.trim();
+    if (v.length < 3 || vraagBezig) return;
+    // Eerst het recept zelf (werkt ook zonder bereik en kost niets).
+    const zelf = receptAntwoord(v, recept.ingredienten.map((r) => scaleIng(r, factor)), stappen.map((s) => schaalStap(s, recept.ingredienten, factor)));
+    if (zelf) return zetAntwoord({ tekst: zelf, bron: "recept" });
+    zetVraagBezig(true);
+    try {
+      const { antwoord: a } = await stuur<{ antwoord: string }>("/api/vraag", { recept: recept.id, stap: i, porties: Math.round(recept.porties * factor), vraag: v });
+      zetAntwoord({ tekst: a, bron: "ai" });
+    } catch (err) {
+      zetAntwoord({ tekst: err instanceof ApiFout ? err.message : "Vragen lukte niet. Probeer het nog eens.", bron: "ai" });
+    } finally {
+      zetVraagBezig(false);
+    }
+  }
   const laatste = i >= stappen.length - 1;
 
   return (
@@ -140,6 +163,25 @@ export function Kookstand({ recept, factor, gezin = [], opSluit }: { recept: Rec
               <TimerRij key={t.id} t={t} />
             ))}
           </ul>
+        )}
+        <form class="kook-vraag" onSubmit={(e) => void stelVraag(e)}>
+          <span class="invoer groei">
+            <input aria-label="Vraag over het recept" placeholder="Vraag iets, bijv. hoeveel rijst?" maxLength={300} value={vraag} onInput={(e) => zetVraag(e.currentTarget.value)} />
+          </span>
+          <button class="knop rond" type="submit" aria-label="Vragen" disabled={vraagBezig || vraag.trim().length < 3}>
+            <Icoon naam={vraagBezig ? "klok" : "stuur"} />
+          </button>
+        </form>
+        {antwoord && (
+          <div class="sketch soft card kook-antwoord" role="status">
+            <p class="antwoord-tekst">{antwoord.tekst}</p>
+            <div class="rij">
+              <span class="zacht klein-tekst">{antwoord.bron === "recept" ? "Uit het recept" : "Antwoord van de AI"}</span>
+              <button class="knop klein leeg" type="button" onClick={() => { zetAntwoord(null); zetVraag(""); }}>
+                Weg
+              </button>
+            </div>
+          </div>
         )}
         {volgende && (
           <aside class="kook-straks">
