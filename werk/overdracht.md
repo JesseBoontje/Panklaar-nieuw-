@@ -80,8 +80,8 @@ Laatst bijgewerkt: 5 december 2026 (B3 live), door de Panklaar-architect (sessio
 ## B4c (5 dec, live: #14)
 - Tab Week: 7 dagen plannen (recept, wie kookt, porties), Week naar boodschappen (omgerekend, opgeteld met telOp, zonder voorraad), boodschappen afvinken/opruimen/naar voorraad, voorraad. Recept: Op de boodschappenlijst zetten. Migratie 0006 (plan met sent_at, pantry, shopping), worker/routes/plannen.ts, src/schermen/Week.tsx. Keuring: week gaat niet dubbel naar de lijst (sent_at; opnieuw kan met {opnieuw:true}), dag met privé recept van huisgenoot niet stil overschrijven. Opgelost in #15: "(300 g)" rekent mee, enkelvoud/meervoud van het hoofdwoord ("2 grote uien"), ui/uien en parmezaan samen, verpakking (blik) niet samenvoegen met vers.
 
-## B4d (5 dec, gebouwd)
-- Vraagbalk in de kookstand: eerst receptAntwoord (shared/kookstap.ts, uit de oude app, zonder AI, werkt offline), anders POST /api/vraag (worker/routes/vragen.ts, beantwoordVraag in worker/ai.ts; gezinswaarschuwingen zonder namen als context; budget). Testen met echte AI kan pas met ANTHROPIC_API_KEY.
+## B4d (5 dec, live: #16)
+- Vraagbalk in de kookstand: eerst receptAntwoord (shared/kookstap.ts, uit de oude app, zonder AI, werkt offline), anders POST /api/vraag (worker/routes/vragen.ts, beantwoordVraag in worker/ai.ts; gezinswaarschuwingen zonder namen als context; budget). Testen met echte AI kan pas met ANTHROPIC_API_KEY. Keuring: stappen worden omgerekend naar de porties, ook in de context voor de AI; lange woorden breken af. Live gecontroleerd: bundel bevat /api/vraag, zonder inlog 401 (zonder Origin 403).
 
 ## Eerstvolgende stap
 B5 koppeling Frits (wacht op Frits-kant B22). Daarna B7 MCP, B8 feed vrienden. Oud: B3b: timers die afgaan als de telefoon op slot is (Durable Object + web-push; VAPID-sleutels als geheim door Jesse). Daarna B4. Oude tekst B2b: foto's bij recepten (R2 `panklaar-fotos` aanmaken, upload met soort/grootte-controle, HEIC→JPEG in de app) en de bewegende plaatjes (zie 02-schermen-en-beweging.md). Groot; mogelijk met 2 aannemers (src/beweging/ en worker/routes/fotos.ts). Daarna B3 kookstand.
