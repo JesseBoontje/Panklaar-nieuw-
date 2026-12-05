@@ -270,3 +270,14 @@ label.knop { cursor: pointer; }
 .gezin-lijst { list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .gezin-rij { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; background: none; border: none; font: inherit; color: inherit; cursor: pointer; min-height: 48px; padding: 4px 0; }
 .gezin-form { border-top: 1.5px dashed var(--line); padding-top: 12px; }
+
+/* Week (B4c) */
+.week { list-style: none; display: flex; flex-direction: column; }
+.weekdag-kop { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.weekdag-kop b { text-transform: capitalize; }
+.weekdag-recept { background: none; border: none; font: inherit; color: inherit; text-align: left; padding: 8px 0 2px; min-height: 48px; cursor: pointer; width: 100%; }
+.invoer select { width: 100%; min-height: 48px; border: none; background: none; font-family: inherit; font-size: 18px; color: var(--ink); padding: 8px 12px; }
+.invoer-rij { align-items: center; flex-wrap: nowrap; margin: 0 0 10px; }
+.groei { flex: 1; min-width: 0; }
+.boodschappen { list-style: none; display: flex; flex-direction: column; }
+.vinkje.gedaan span { text-decoration: line-through; color: var(--ink-soft); }
