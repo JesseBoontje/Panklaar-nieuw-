@@ -64,6 +64,17 @@ async function weekVan(ctx: Ctx, auth: Auth, van: string): Promise<PlanDag[]> {
   }));
 }
 
+/** Staat er op deze dag een privé recept van een huisgenoot, dan niet stilletjes overschrijven of wissen. */
+async function eisZichtbareDag(ctx: Ctx, auth: Auth, dag: string): Promise<void> {
+  const v = zichtbaarRecept(auth.wie, "r");
+  const rij = await ctx.env.DB.prepare(
+    `SELECT EXISTS (SELECT 1 FROM recipes r WHERE r.id = p.recipe_id AND ${v.sql}) AS zichtbaar FROM plan p WHERE p.household_id = ? AND p.day = ?`,
+  )
+    .bind(...v.params, auth.wie.huis, dag)
+    .first<{ zichtbaar: number }>();
+  if (rij && rij.zichtbaar !== 1) throw new HttpError(409, "Op deze dag staat al iets van een huisgenoot.");
+}
+
 async function week(ctx: Ctx): Promise<Response> {
   const auth = await requireUser(ctx.env, ctx.request);
   const van = geldigeDag(ctx.url.searchParams.get("van"));
@@ -83,6 +94,7 @@ async function zetDag(ctx: Ctx): Promise<Response> {
   const v = zichtbaarRecept(auth.wie, "r");
   const r = await ctx.env.DB.prepare(`SELECT r.id FROM recipes r WHERE r.id = ? AND ${v.sql}`).bind(recept, ...v.params).first();
   if (!r) throw nietGevonden();
+  await eisZichtbareDag(ctx, auth, dag);
   let kok: string | null = null;
   if (body.kok != null) {
     const k = await ctx.env.DB.prepare("SELECT id FROM users WHERE id = ? AND household_id = ? AND removed_at IS NULL")
@@ -93,7 +105,9 @@ async function zetDag(ctx: Ctx): Promise<Response> {
   }
   await ctx.env.DB.prepare(
     `INSERT INTO plan (household_id, day, recipe_id, cook_id, servings, updated_at) VALUES (?, ?, ?, ?, ?, ?)
-     ON CONFLICT(household_id, day) DO UPDATE SET recipe_id = excluded.recipe_id, cook_id = excluded.cook_id, servings = excluded.servings, updated_at = excluded.updated_at`,
+     ON CONFLICT(household_id, day) DO UPDATE SET recipe_id = excluded.recipe_id, cook_id = excluded.cook_id, servings = excluded.servings,
+       updated_at = excluded.updated_at,
+       sent_at = CASE WHEN plan.recipe_id = excluded.recipe_id AND plan.servings = excluded.servings THEN plan.sent_at ELSE NULL END`,
   )
     .bind(auth.wie.huis, dag, recept, kok, porties, Date.now())
     .run();
@@ -105,6 +119,7 @@ async function wisDag(ctx: Ctx): Promise<Response> {
   await rem(ctx.env, ctx.request, "schrijven");
   const dag = geldigeDag(ctx.id);
   if (!dag) throw new HttpError(400, "Onbekende dag.");
+  await eisZichtbareDag(ctx, auth, dag);
   await ctx.env.DB.prepare("DELETE FROM plan WHERE household_id = ? AND day = ?").bind(auth.wie.huis, dag).run();
   return json({ ok: true });
 }
@@ -216,9 +231,20 @@ async function boodschapErbij(ctx: Ctx): Promise<Response> {
 async function weekNaarBoodschappen(ctx: Ctx): Promise<Response> {
   const auth = await requireUser(ctx.env, ctx.request);
   await rem(ctx.env, ctx.request, "schrijven");
-  const van = geldigeDag((await readJson(ctx.request, 500)).van);
+  const body = await readJson(ctx.request, 500);
+  const van = geldigeDag(body.van);
   if (!van) throw new HttpError(400, "Geef een begindag (JJJJ-MM-DD).");
-  const dagen = await weekVan(ctx, auth, van);
+  const opnieuw = body.opnieuw === true;
+  const alGestuurd = new Set(
+    (
+      await ctx.env.DB.prepare("SELECT day FROM plan WHERE household_id = ? AND day >= ? AND day <= ? AND sent_at IS NOT NULL")
+        .bind(auth.wie.huis, van, plusDagen(van, 6))
+        .all<{ day: string }>()
+    ).results.map((r) => r.day),
+  );
+  // Een dag die al op de lijst stond, gaat er niet nog een keer op (tenzij uitdrukkelijk "opnieuw").
+  const dagen = (await weekVan(ctx, auth, van)).filter((d) => opnieuw || !alGestuurd.has(d.dag));
+  const alOpLijst = opnieuw ? 0 : alGestuurd.size;
   const namen = (await voorraadVan(ctx, auth)).map((v) => v.naam);
   let overgeslagen = 0;
   for (const d of dagen) {
@@ -240,8 +266,9 @@ async function weekNaarBoodschappen(ctx: Ctx): Promise<Response> {
       return !weg;
     });
     if (nodig.length) await voegToe(ctx, auth, nodig.map((i) => scaleIng(i, factor)), d.receptNaam);
+    await ctx.env.DB.prepare("UPDATE plan SET sent_at = ? WHERE household_id = ? AND day = ?").bind(Date.now(), auth.wie.huis, d.dag).run();
   }
-  return json({ lijst: await lijstVan(ctx, auth), overgeslagen });
+  return json({ lijst: await lijstVan(ctx, auth), overgeslagen, nieuw: dagen.length, alOpLijst });
 }
 
 async function afvinken(ctx: Ctx): Promise<Response> {

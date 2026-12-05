@@ -6,6 +6,8 @@ CREATE TABLE plan (
   cook_id TEXT REFERENCES users(id),
   servings INTEGER NOT NULL DEFAULT 2,
   updated_at INTEGER NOT NULL,
+  -- Wanneer deze dag naar de boodschappen ging (dan niet nog een keer).
+  sent_at INTEGER,
   PRIMARY KEY (household_id, day)
 );
 

@@ -29,7 +29,9 @@ test("week: plannen, naar boodschappen, afvinken naar voorraad; alleen het eigen
   await page.locator(".weekdag").nth(1).getByRole("button", { name: "Bewaren" }).click();
   await expect(page.locator(".weekdag").nth(1)).toContainText("Weekrisotto · 4 porties · Jesse kookt");
   await page.getByRole("button", { name: "Week naar boodschappen" }).click();
-  await expect(page.getByRole("status")).toContainText("2 ingrediënt(en) overgeslagen") // olijfolie, op beide dagen;
+  await expect(page.getByRole("status")).toContainText("2 ingrediënt(en) overgeslagen"); // olijfolie, op beide dagen
+  await page.getByRole("button", { name: "Week naar boodschappen" }).click();
+  await expect(page.getByRole("status")).toContainText("Alles van deze week stond al op de boodschappenlijst.");
   // Morgen 4 porties (×2) + overmorgen 2 porties: 400 + 200 = 600 g rijst, 1 + 0,5 = 1,5 citroen; olijfolie staat in de voorraad.
   const regels = page.locator(".boodschappen li");
   await expect(regels).toHaveText([/^600 g risottorijst · Weekrisotto$/, /^1,5 citroen · Weekrisotto$/]);

@@ -232,9 +232,13 @@ export function Week({ ikId, opUitgelogd, opOpenRecept }: { ikId: string; opUitg
         disabled={bezig || plan.length === 0}
         onClick={() =>
           void doe(async () => {
-            const d = await stuur<{ lijst: BoodschapRij[]; overgeslagen: number }>("/api/boodschappen/week", { van: vandaag });
+            const d = await stuur<{ lijst: BoodschapRij[]; overgeslagen: number; nieuw: number; alOpLijst: number }>("/api/boodschappen/week", { van: vandaag });
             zetLijst(d.lijst);
-            zetMelding(`De week staat op de boodschappenlijst.${d.overgeslagen ? ` ${d.overgeslagen} ingrediënt(en) overgeslagen: staat in de voorraad.` : ""}`);
+            zetMelding(
+              d.nieuw === 0
+                ? "Alles van deze week stond al op de boodschappenlijst."
+                : `${d.nieuw} dag(en) op de boodschappenlijst gezet.${d.overgeslagen ? ` ${d.overgeslagen} ingrediënt(en) overgeslagen: staat in de voorraad.` : ""}${d.alOpLijst ? ` ${d.alOpLijst} dag(en) stonden er al op.` : ""}`,
+            );
           })
         }
       >
