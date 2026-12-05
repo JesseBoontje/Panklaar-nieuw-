@@ -5,7 +5,7 @@
 // - Alleen de eigenaar mag huisgenoten uitnodigen en verwijderen.
 // - Wie uit het huis is gehaald (users.removed_at), kan nergens meer bij: elke inlog kijkt daarnaar (session.ts).
 //
-// Later (P2 en verder) komen hier de regels voor recepten: 'house' ziet het hele huis, 'private' alleen de eigenaar.
+// Recepten (B2): 'house' ziet en bewerkt het hele huis, 'private' alleen de maker. Alleen de maker zet een recept privé of huis.
 // Gezinsleden en hun regels: het hele huis, nooit daarbuiten, en nooit naar Frits.
 
 import { HttpError } from "../http.ts";
@@ -30,4 +30,12 @@ export function nietGevonden(): HttpError {
 export function eisEigenaarVanHuis(wie: Wie, wat: string): void {
   if (wie.rol === "owner") return;
   throw new HttpError(403, `Alleen de eigenaar van het huis kan ${wat}.`);
+}
+
+/** SQL-voorwaarde: recepten die deze gebruiker mag zien (eigen huis; privé alleen van zichzelf), niet gewist. */
+export function zichtbaarRecept(wie: Wie, t: string): Voorwaarde {
+  return {
+    sql: `(${t}.household_id = ? AND ${t}.deleted_at IS NULL AND (${t}.visibility = 'house' OR ${t}.owner_id = ?))`,
+    params: [wie.huis, wie.id],
+  };
 }

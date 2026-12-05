@@ -35,7 +35,10 @@ export type IcoonNaam =
   | "potlood"
   | "bezem"
   | "hoofd"
-  | "hart";
+  | "hart"
+  | "boek"
+  | "min"
+  | "zoek";
 
 /** Getekend icoon uit de symbolen in index.html. Nooit emoji. */
 export function Icoon({ naam, klasse }: { naam: IcoonNaam; klasse?: string }) {

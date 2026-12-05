@@ -1,6 +1,6 @@
 # Overdrachtsbon
 
-Laatst bijgewerkt: 5 december 2026 (B1 live), door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
+Laatst bijgewerkt: 5 december 2026 (B2a gebouwd), door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
 
 ## Waar Jesse om vroeg (zijn woorden)
 "Bouw eerst een werktekening. Bouw daarna op een efficiënte manier Panklaar stap voor stap."
@@ -25,8 +25,14 @@ Laatst bijgewerkt: 5 december 2026 (B1 live), door de Panklaar-architect (sessio
 ## B1 is live (5 dec)
 - Workers Builds hangt aan Panklaar-nieuw- (Worker `panklaar`, branch main = productie, andere branches = proeflink). Eerste bouw via pull request #3. panklaar.djez.app geeft de nieuwe app: /api/status antwoordt, veiligheidsheaders aan, verkeerde welkomstcode geweigerd, zonder inlog geen toegang (gecontroleerd met curl en een browser op 390 px).
 - SETUP_TOKEN staat als geheim (Jesse koos de code zelf; staat nergens in repo of chat).
-- Nog door Jesse te testen op zijn iPhone: welkomstlink + Face ID, uitnodigen vriendin, mailcode (Email Routing op djez.app).
+- 5 dec: Jesse heeft ingericht met Face ID (productie: 1 huis, 1 persoon, 1 Face ID). Nog door Jesse te testen: uitnodigen vriendin, mailcode (Email Routing op djez.app).
 - De oude Panklaar is overschreven (keuze Jesse). Zijn recepten staan alleen nog op zijn telefoon; voor B2 moet hij een back-upbestand hebben. Kon hij dat niet meer maken, dan staat de oude code nog in JesseBoontje/Panklaar.
+
+## B2a (5 dec)
+- Branch `stap/b2-recepten`: recepten (routes `worker/routes/recepten.ts`, migratie 0002 met ingrediënten/stappen als JSON in `recipes`), schermen Recepten/ReceptFormulier, Thuis toont laatst bijgewerkt. 20 e2e groen (o.a. porties 2→4→3 nagerekend, privé onzichtbaar voor huisgenoot, ander huis niets, oude revisie 409).
+- Migratie 0002 staat op `panklaar-preview` en (na ja van Jesse, 5 dec) op `panklaar`.
+- Keurmeester B2a: goed, twee punten gerepareerd: porties met een bereik ("2-3 teentjes") rekenen nu beide getallen om; stuurtekens uit de uitleg. Bestond al (niet gerepareerd): readJson leest een body zonder Content-Length eerst helemaal in; rem telt per internetadres (Jesse en vriendin delen 30 schrijfacties/min).
+- Overzetten oude Panklaar vervalt (Jesse, 5 dec: geen recepten die mee moeten).
 
 ## Live zetten (4 dec, Jesse: "Zet meteen live ik hoef geen test versie")
 - Productiedatabase `panklaar`: migratie 0001 toegepast via de Cloudflare-tool (wrangler-proxysleutel werkt niet meer), en in d1_migrations vastgelegd.

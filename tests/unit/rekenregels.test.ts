@@ -96,3 +96,10 @@ test("timerlabels zoals in de oude app", () => {
   assert.equal(labelFromStep("Laat 10 min trekken", 5), "trekken");
   assert.equal(labelFromStep("Kook de eieren 6 min", 15), "eieren");
 });
+
+test("bereik vooraan: beide getallen omrekenen (recept voor 4)", () => {
+  assert.equal(scaleIng("2-3 teentjes knoflook", 6 / 4), "3-4,5 teentjes knoflook"); // 2×1,5=3 en 3×1,5=4,5
+  assert.equal(scaleIng("2-3 teentjes knoflook", 1 / 4), "0,5-0,8 teentjes knoflook"); // 0,5 en 0,75 → 0,8
+  assert.equal(scaleIng("100 – 150 ml room", 2), "200-300 ml room");
+  assert.equal(scaleIng("250 g rijst", 1 / 4), "62,5 g rijst");
+});

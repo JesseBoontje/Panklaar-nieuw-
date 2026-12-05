@@ -42,8 +42,7 @@ Alle tabellen met `household_id`. Wissen is een vinkje (`deleted_at`), zodat Ter
 | `users` | id, household_id, naam, mail, rol (eigenaar/huisgenoot), removed_at |
 | `passkeys`, `sessions`, `login_codes`, `invites`, `pair_links` | zoals in Frits |
 | `recipes` | id, household_id, owner_id, visibility (`house`/`private`), naam, soort (ontbijt, lunch, lunch to go, diner, bijgerecht, zoet), minuten, porties, niveau, uitleg, foto_key, bron (foto, tekst, link, bestand, ai), created_at, updated_at, deleted_at |
-| `recipe_ingredients` | recipe_id, pos, tekst, hoeveelheid, eenheid, naam |
-| `recipe_steps` | recipe_id, pos, tekst, timer_seconden (afgeleid, mag leeg), beweging (afgeleid, mag met de hand) |
+| (`recipe_ingredients`, `recipe_steps`) | Gebouwd in B2 als JSON-lijsten `ingredients` en `steps` in `recipes` zelf (één schrijfactie, één revisie). Timer en beweging per stap worden in B3 afgeleid uit de tekst. |
 | `recipe_tips` | recipe_id, pos, tekst, ingredienten (json), stap, na_stap, aan (0/1) |
 | `members` | id, household_id, naam, situaties (json: zwanger, borstvoeding, peuter, kind …), allergenen (json: de 14), eigen_tekst, regels (json, door de AI uitgezocht), bijgewerkt_op |
 | `preferences` | household_id, groente_per_week, vis_per_week, vlees_per_week, vinkjes (json: budget, snel, gevarieerd, weer) |
