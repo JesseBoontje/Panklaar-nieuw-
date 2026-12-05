@@ -4,6 +4,7 @@ import { scaleIng } from "../../shared/ingredient.ts";
 import { ApiFout, haal, stuur, wis, zet } from "../api.ts";
 import { Foutje } from "../onderdelen/Foutje.tsx";
 import { Icoon } from "../onderdelen/Icoon.tsx";
+import { fotoAdres, stuurFoto } from "../foto.ts";
 import { ReceptFormulier } from "./ReceptFormulier.tsx";
 
 type Weergave = { soort: "lijst" } | { soort: "bekijk"; id: string } | { soort: "nieuw" } | { soort: "bewerk"; recept: Recept };
@@ -158,6 +159,7 @@ function Lijst({ kaarten, open }: { kaarten: ReceptKaart[]; open: (id: string) =
         {zichtbaar.map((k) => (
           <li key={k.id}>
             <button type="button" class={`sketch card receptkaart soort-${k.soort.replace(/ /g, "-")}`} onClick={() => open(k.id)}>
+              {k.foto && <img class="kaartfoto" src={fotoAdres(k.id, k.foto)} alt="" loading="lazy" />}
               <span class="naam">{k.naam}</span>
               <span class="zacht">
                 {k.soort}
@@ -190,6 +192,33 @@ function ReceptBekijken({
   const [porties, zetPorties] = useState(2);
   const [fout, zetFout] = useState<string | null>(null);
   const [vraagWis, zetVraagWis] = useState(false);
+  const [fotoBezig, zetFotoBezig] = useState(false);
+
+  async function kiesFoto(e: Event) {
+    const invoer = e.currentTarget as HTMLInputElement;
+    const bestand = invoer.files?.[0];
+    invoer.value = "";
+    if (!bestand || !recept) return;
+    zetFotoBezig(true);
+    zetFout(null);
+    try {
+      zetRecept(await stuurFoto(recept.id, bestand));
+    } catch (err) {
+      if (err instanceof ApiFout && err.status === 401) return opUitgelogd();
+      zetFout(foutTekst(err));
+    } finally {
+      zetFotoBezig(false);
+    }
+  }
+
+  async function wisFoto() {
+    if (!recept) return;
+    try {
+      zetRecept((await wis<{ recept: Recept }>(`/api/recepten/${recept.id}/foto`)).recept);
+    } catch (err) {
+      zetFout(foutTekst(err));
+    }
+  }
 
   useEffect(() => {
     haal<{ recept: Recept }>(`/api/recepten/${id}`)
@@ -223,6 +252,11 @@ function ReceptBekijken({
   return (
     <main class="scherm">
       {kop}
+      {recept.foto && (
+        <figure class="receptfoto">
+          <img src={fotoAdres(recept.id, recept.foto)} alt={`Foto van ${recept.naam}`} />
+        </figure>
+      )}
       <h1 class="groot-titel">{recept.naam}</h1>
       <p class="zacht">
         {recept.soort} · {recept.niveau}
@@ -262,6 +296,17 @@ function ReceptBekijken({
 
       <p class="zacht">Gemaakt door {recept.maker}.</p>
       <div class="acties">
+        <label class={fotoBezig ? "knop breed leeg bezig" : "knop breed leeg"}>
+          <Icoon naam="camera" />
+          {fotoBezig ? "Foto bewaren…" : recept.foto ? "Andere foto" : "Foto toevoegen"}
+          <input class="verborgen" type="file" accept="image/*" disabled={fotoBezig} onChange={(e) => void kiesFoto(e)} />
+        </label>
+        {recept.foto && (
+          <button class="knop breed leeg" type="button" onClick={() => void wisFoto()}>
+            <Icoon naam="prul" />
+            Foto weghalen
+          </button>
+        )}
         <button class="knop breed" type="button" onClick={() => opBewerk(recept)}>
           <Icoon naam="potlood" />
           Bewerken

@@ -94,6 +94,8 @@ export interface Recept extends ReceptInvoer {
   benMaker: boolean;
   maker: string;
   bijgewerkt: number;
+  /** Versie van de foto (voor de cache), of null zonder foto. Foto zelf: /api/recepten/<id>/foto?v=<versie>. */
+  foto: string | null;
 }
 
 /** Kort, voor de lijst. */
@@ -105,4 +107,5 @@ export interface ReceptKaart {
   porties: number;
   zichtbaar: Zichtbaar;
   bijgewerkt: number;
+  foto: string | null;
 }
