@@ -1,6 +1,6 @@
 # Overdrachtsbon
 
-Laatst bijgewerkt: 5 december 2026 (B2a gebouwd), door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
+Laatst bijgewerkt: 5 december 2026 (B2a live), door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
 
 ## Waar Jesse om vroeg (zijn woorden)
 "Bouw eerst een werktekening. Bouw daarna op een efficiënte manier Panklaar stap voor stap."
@@ -52,6 +52,9 @@ Laatst bijgewerkt: 5 december 2026 (B2a gebouwd), door de Panklaar-architect (se
 - Bij B5: of de naam van het gerecht van vanavond naar Frits mag (kaart "Vanavond").
 
 ## Eerstvolgende stap
+B2b: foto's bij recepten (R2 `panklaar-fotos` aanmaken, upload met soort/grootte-controle, HEIC→JPEG in de app) en de bewegende plaatjes (zie 02-schermen-en-beweging.md). Groot; mogelijk met 2 aannemers (src/beweging/ en worker/routes/fotos.ts). Daarna B3 kookstand.
+
+Ouder:
 B1c na ja van Jesse (Jesse koppelt Workers Builds, migratie 0001 op `panklaar-preview`, pull request, keurmeester, testlink + proef-koppellink).
 
 ## Valkuilen
