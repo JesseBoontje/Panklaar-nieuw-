@@ -114,7 +114,9 @@ test("zonder inlog en met rare invoer", async ({ playwright }) => {
   expect(await fout({ ...goed, ingredienten: Array(61).fill("1 ui") })).toBe(400);
   expect(await fout({ ...goed, stappen: ["x".repeat(601)] })).toBe(400);
   expect(await fout({ ...goed, naam: "'); DROP TABLE recipes; --" })).toBe(201); // gewoon een naam
-  expect(sql("SELECT COUNT(*) AS n FROM recipes")[0]).toEqual({ n: 3 });
+  const r = await j.post("/api/recepten", { data: { ...goed, naam: "Stuurtekens", uitleg: "a\u0000b\u0007c\nd" } });
+  expect((await r.json()).recept.uitleg).toBe("abc\nd");
+  expect(sql("SELECT COUNT(*) AS n FROM recipes")[0]).toEqual({ n: 4 });
   await j.dispose();
 });
 

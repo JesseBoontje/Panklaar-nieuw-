@@ -64,6 +64,13 @@ export function ingKey(text: string): string {
 /** Schaalt alleen het getal vooraan; regels zonder getal blijven zoals ze zijn. */
 export function scaleIng(txt: string, factor: number): string {
   if (!factor || factor === 1) return txt;
+  // Een bereik vooraan ("2-3 teentjes"): beide getallen omrekenen. (Nieuw t.o.v. de oude app, die alleen het eerste deed.)
+  const bereik = /^\s*(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)/.exec(String(txt));
+  if (bereik?.[1] && bereik[2]) {
+    const a = parseFloat(bereik[1].replace(",", ".")) * factor;
+    const b = parseFloat(bereik[2].replace(",", ".")) * factor;
+    return `${fmtNum(a)}-${fmtNum(b)}${String(txt).slice(bereik[0].length)}`;
+  }
   return String(txt).replace(/^\s*(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?/, (m, a: string, b?: string) => {
     let v = parseFloat(a.replace(",", "."));
     if (b) {

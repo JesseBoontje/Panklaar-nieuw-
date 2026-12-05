@@ -99,7 +99,13 @@ export function leesInvoer(body: Record<string, unknown>): ReceptInvoer {
   const porties = heelGetal(body.porties, 1, 24);
   if (porties === null) throw new HttpError(400, "Porties: een heel getal van 1 tot 24.");
   if (body.uitleg != null && typeof body.uitleg !== "string") throw new HttpError(400, "Uitleg: alleen tekst.");
-  const uitleg = typeof body.uitleg === "string" ? body.uitleg.trim().slice(0, 600) : "";
+  // Stuurtekens weg (behalve een nieuwe regel), en knippen op hele tekens zodat een emoji niet half blijft.
+  const uitleg =
+    typeof body.uitleg === "string"
+      ? Array.from(body.uitleg.normalize("NFC").replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g, "").trim())
+          .slice(0, 600)
+          .join("")
+      : "";
   const zichtbaar: Zichtbaar = body.zichtbaar === "private" ? "private" : "house";
   return {
     naam,

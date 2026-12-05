@@ -30,7 +30,8 @@ Laatst bijgewerkt: 5 december 2026 (B2a gebouwd), door de Panklaar-architect (se
 
 ## B2a (5 dec)
 - Branch `stap/b2-recepten`: recepten (routes `worker/routes/recepten.ts`, migratie 0002 met ingrediënten/stappen als JSON in `recipes`), schermen Recepten/ReceptFormulier, Thuis toont laatst bijgewerkt. 20 e2e groen (o.a. porties 2→4→3 nagerekend, privé onzichtbaar voor huisgenoot, ander huis niets, oude revisie 409).
-- Migratie 0002 staat op `panklaar-preview`. Op productie nog niet: de tool vroeg om akkoord van Jesse.
+- Migratie 0002 staat op `panklaar-preview` en (na ja van Jesse, 5 dec) op `panklaar`.
+- Keurmeester B2a: goed, twee punten gerepareerd: porties met een bereik ("2-3 teentjes") rekenen nu beide getallen om; stuurtekens uit de uitleg. Bestond al (niet gerepareerd): readJson leest een body zonder Content-Length eerst helemaal in; rem telt per internetadres (Jesse en vriendin delen 30 schrijfacties/min).
 - Overzetten oude Panklaar vervalt (Jesse, 5 dec: geen recepten die mee moeten).
 
 ## Live zetten (4 dec, Jesse: "Zet meteen live ik hoef geen test versie")
