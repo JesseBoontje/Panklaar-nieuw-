@@ -1,6 +1,6 @@
 # Overdrachtsbon
 
-Laatst bijgewerkt: 5 december 2026 (B2b gebouwd), door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
+Laatst bijgewerkt: 5 december 2026 (B3 live), door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
 
 ## Waar Jesse om vroeg (zijn woorden)
 "Bouw eerst een werktekening. Bouw daarna op een efficiënte manier Panklaar stap voor stap."
@@ -64,8 +64,13 @@ Laatst bijgewerkt: 5 december 2026 (B2b gebouwd), door de Panklaar-architect (se
 - Kookstand (src/kookstand/), timers op het apparaat (src/timers.ts, signaal + trillen, melding bovenin), scherm aan (wake lock), recepten zonder bereik via kopie per gebruiker (haalMetKopie).
 - Keurmeester: gerepareerd: hoeveelheid van de stap zelf ("1 el olijfolie" i.p.v. recepttotaal), staptekst rekent mee met porties, timers met komma en uur, wake lock-race, kopie per gebruiker. Bekend, niet veranderd: timerlabel soms vreemd (oude app), "(300 g)" tussen haakjes schaalt niet mee, app die zonder bereik opstart toont 'Geen verbinding' (kopie pas na inloggen).
 
+## B3b (5 dec, live)
+- Wekker per timer (Durable Object TimerWekker, worker/wekker.ts), web-push zelf gebouwd (worker/push.ts, RFC 8291 + VAPID; sleutelpaar maakt de server zelf in D1 settings). Meldingen aanzetten in Jij (alleen als app op beginscherm). Migratie 0003 op preview en productie (akkoord Jesse).
+- Timerlabels: wat er gaar wordt, nooit olie/boter/bouillon/water; "bak hem" kijkt terug (wens Jesse, 5 dec).
+- Keurmeester: goed; gerepareerd: push volgt geen doorverwijzing, telling lopende timers.
+
 ## Eerstvolgende stap
-B3b: timers die afgaan als de telefoon op slot is (Durable Object + web-push; VAPID-sleutels als geheim door Jesse). Daarna B4. Oude tekst B2b: foto's bij recepten (R2 `panklaar-fotos` aanmaken, upload met soort/grootte-controle, HEIC→JPEG in de app) en de bewegende plaatjes (zie 02-schermen-en-beweging.md). Groot; mogelijk met 2 aannemers (src/beweging/ en worker/routes/fotos.ts). Daarna B3 kookstand.
+B4 (AI, gezin, plannen). Oud: B3b: timers die afgaan als de telefoon op slot is (Durable Object + web-push; VAPID-sleutels als geheim door Jesse). Daarna B4. Oude tekst B2b: foto's bij recepten (R2 `panklaar-fotos` aanmaken, upload met soort/grootte-controle, HEIC→JPEG in de app) en de bewegende plaatjes (zie 02-schermen-en-beweging.md). Groot; mogelijk met 2 aannemers (src/beweging/ en worker/routes/fotos.ts). Daarna B3 kookstand.
 
 Ouder:
 B1c na ja van Jesse (Jesse koppelt Workers Builds, migratie 0001 op `panklaar-preview`, pull request, keurmeester, testlink + proef-koppellink).
