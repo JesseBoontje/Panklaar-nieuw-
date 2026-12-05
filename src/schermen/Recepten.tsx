@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { type Recept, type ReceptInvoer, type ReceptKaart, SOORTEN, type Soort } from "../../shared/api.ts";
+import { kiesBeweging } from "../../shared/beweging.ts";
 import { scaleIng } from "../../shared/ingredient.ts";
+import { Beweging } from "../beweging/Beweging.tsx";
 import { ApiFout, haal, stuur, wis, zet } from "../api.ts";
 import { Foutje } from "../onderdelen/Foutje.tsx";
 import { Icoon } from "../onderdelen/Icoon.tsx";
@@ -289,7 +291,8 @@ function ReceptBekijken({
         {recept.stappen.map((t, i) => (
           <li key={i} class="sketch soft card">
             <span class="stapnr">{i + 1}</span>
-            <span>{t}</span>
+            <span class="stap-tekst">{t}</span>
+            <Beweging soort={kiesBeweging(t)} />
           </li>
         ))}
       </ol>

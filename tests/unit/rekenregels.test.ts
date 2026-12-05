@@ -103,3 +103,24 @@ test("bereik vooraan: beide getallen omrekenen (recept voor 4)", () => {
   assert.equal(scaleIng("100 – 150 ml room", 2), "200-300 ml room");
   assert.equal(scaleIng("250 g rijst", 1 / 4), "62,5 g rijst");
 });
+
+test("bewegend plaatje per stap van de spinazierisotto", async () => {
+  const { kiesBeweging } = await import("../../shared/beweging.ts");
+  assert.deepEqual(risotto.steps.map(kiesBeweging), [
+    "koken", // verwarm de bouillon
+    "bakken", // bak de kip 6 tot 8 min
+    "bakken", // fruit ui en knoflook 3 min
+    "bakken", // bak de rijst 1 tot 2 min
+    "roeren", // blus af en roer
+    "roeren", // schep bouillon erbij, blijf roeren 18 tot 20 min
+    "roeren", // roer de spinazie erdoor, 2 min slinken
+    "snijden", // snijd de kip
+    "rusten", // dek af en laat 2 min rusten
+    "opdienen", // maak af met citroen
+  ]);
+  assert.equal(kiesBeweging("Verwarm de oven voor op 200 graden."), "oven");
+  assert.equal(kiesBeweging("Klop de eieren los."), "kloppen");
+  assert.equal(kiesBeweging("Breng het water aan de kook en kook de pasta 9 min."), "koken");
+  assert.equal(kiesBeweging("Schep op en serveer."), "opdienen");
+  assert.equal(kiesBeweging("Leg alles klaar."), "pan");
+});
