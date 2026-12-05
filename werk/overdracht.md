@@ -1,6 +1,6 @@
 # Overdrachtsbon
 
-Laatst bijgewerkt: 5 december 2026 (B2a gebouwd), door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
+Laatst bijgewerkt: 5 december 2026 (B2a live), door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
 
 ## Waar Jesse om vroeg (zijn woorden)
 "Bouw eerst een werktekening. Bouw daarna op een efficiënte manier Panklaar stap voor stap."
@@ -39,6 +39,10 @@ Laatst bijgewerkt: 5 december 2026 (B2a gebouwd), door de Panklaar-architect (se
 - `wrangler.jsonc` kreeg de route panklaar.djez.app (custom domain), gelijk aan de oude app.
 - Pull request #2 gemerged naar main. 4/5 dec: Jesse heeft Workers Builds van Worker `panklaar` omgezet naar Panklaar-nieuw- en SETUP_TOKEN gezet. De koppeling kwam ná de merge, dus een nieuwe commit op main is nodig om de eerste bouw te starten.
 
+## 5 dec, laatste stand
+- Spinazierisotto met kip (uit de oude repo) rechtstreeks in de productiedatabase gezet op verzoek van Jesse (id r_spinazierisotto1, huis). Jesse ziet hem.
+- Jesse: "Volg het plan maar jouw advies". Advies: volgorde blijft B2b → B3 → B4 → B5. Gestopt vanwege de weeklimiet; een nieuwe sessie begint met B2b.
+
 ## Besluiten van Jesse
 - V1 eigen Worker in bestaand account, V2 panklaar.djez.app, V3 repo, V4 gezinsgegevens op de server alleen voor het eigen huis, V7 eigen inlog met Face ID, V8 naar Frits alleen boodschappen (met gerecht en hoeveelheid).
 - Aanname (advies): V5 recepten standaard van het hele huis, V6 plekken voor de beweging; beweging al in B2.
@@ -52,6 +56,9 @@ Laatst bijgewerkt: 5 december 2026 (B2a gebouwd), door de Panklaar-architect (se
 - Bij B5: of de naam van het gerecht van vanavond naar Frits mag (kaart "Vanavond").
 
 ## Eerstvolgende stap
+B2b: foto's bij recepten (R2 `panklaar-fotos` aanmaken, upload met soort/grootte-controle, HEIC→JPEG in de app) en de bewegende plaatjes (zie 02-schermen-en-beweging.md). Groot; mogelijk met 2 aannemers (src/beweging/ en worker/routes/fotos.ts). Daarna B3 kookstand.
+
+Ouder:
 B1c na ja van Jesse (Jesse koppelt Workers Builds, migratie 0001 op `panklaar-preview`, pull request, keurmeester, testlink + proef-koppellink).
 
 ## Valkuilen
