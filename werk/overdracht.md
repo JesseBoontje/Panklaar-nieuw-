@@ -1,6 +1,6 @@
 # Overdrachtsbon
 
-Laatst bijgewerkt: 19 november 2026 (B1c bezig, 4 dec), door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
+Laatst bijgewerkt: 5 december 2026 (B1 live), door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
 
 ## Waar Jesse om vroeg (zijn woorden)
 "Bouw eerst een werktekening. Bouw daarna op een efficiënte manier Panklaar stap voor stap."
@@ -21,6 +21,12 @@ Laatst bijgewerkt: 19 november 2026 (B1c bezig, 4 dec), door de Panklaar-archite
 - Sinds 20 nov is de oude Panklaar verhuisd naar Worker `panklaar` in account 1aaa91af, op panklaar.djez.app (oude repo, commit "Verhuis Panklaar ... (#7)"). Dat is dezelfde Worker die de nieuwe moet worden.
 - Jesse (4 dec): "die kan je overschrijven". Maar de recepten van de oude app staan alleen op de telefoon (localStorage van panklaar.djez.app). Na overschrijven kan niets ze meer lezen, behalve via een back-upbestand.
 - Afspraak/advies: Workers Builds van de Worker `panklaar` omzetten van de oude repo naar Panklaar-nieuw-. Proeflinks testen. Pull request #2 pas naar main als Jesse eerst een back-upbestand uit de oude app heeft bewaard (en liefst pas na B2, waarin het overzetten zit).
+
+## B1 is live (5 dec)
+- Workers Builds hangt aan Panklaar-nieuw- (Worker `panklaar`, branch main = productie, andere branches = proeflink). Eerste bouw via pull request #3. panklaar.djez.app geeft de nieuwe app: /api/status antwoordt, veiligheidsheaders aan, verkeerde welkomstcode geweigerd, zonder inlog geen toegang (gecontroleerd met curl en een browser op 390 px).
+- SETUP_TOKEN staat als geheim (Jesse koos de code zelf; staat nergens in repo of chat).
+- Nog door Jesse te testen op zijn iPhone: welkomstlink + Face ID, uitnodigen vriendin, mailcode (Email Routing op djez.app).
+- De oude Panklaar is overschreven (keuze Jesse). Zijn recepten staan alleen nog op zijn telefoon; voor B2 moet hij een back-upbestand hebben. Kon hij dat niet meer maken, dan staat de oude code nog in JesseBoontje/Panklaar.
 
 ## Live zetten (4 dec, Jesse: "Zet meteen live ik hoef geen test versie")
 - Productiedatabase `panklaar`: migratie 0001 toegepast via de Cloudflare-tool (wrangler-proxysleutel werkt niet meer), en in d1_migrations vastgelegd.
