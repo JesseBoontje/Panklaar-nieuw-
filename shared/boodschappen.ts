@@ -26,7 +26,9 @@ export function telOp(lijst: readonly Boodschap[], regels: readonly string[], ge
       uit.find((b) => {
         if (b.gedaan) return false;
         const h = parseIng(b.tekst);
-        return (h.qty == null || p.qty == null) && normName(h.name) === normName(p.name);
+        // Niet bij een verpakking: "tomaten" (vers) is iets anders dan "1 blik tomaten".
+        const verpakt = ["blik", "blikje", "pak", "pakje", "zak", "zakje", "pot", "potje", "fles"].includes(h.unit || p.unit);
+        return !verpakt && (h.qty == null || p.qty == null) && normName(h.name) === normName(p.name);
       });
     if (hit) {
       const h = parseIng(hit.tekst);

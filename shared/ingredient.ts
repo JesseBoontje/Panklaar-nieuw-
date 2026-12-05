@@ -55,6 +55,9 @@ const MEERVOUD: Record<string, string> = {
   uien: "ui",
   eieren: "ei",
   tenen: "teen",
+  blikken: "blik",
+  plakken: "plak",
+  kippen: "kip",
   tomaten: "tomaat",
   citroenen: "citroen",
   limoenen: "limoen",
@@ -77,21 +80,43 @@ export function normName(n: string): string {
   return x;
 }
 
-/** Het eerste woord in enkelvoud of meervoud zetten, passend bij de nieuwe hoeveelheid ("2 courgettes" × ½ → "1 courgette"). */
-function passendGetal(rest: string, oud: number, nieuw: number): string {
-  const m = /^(\s*)(\S+)(.*)$/s.exec(rest);
-  if (!m) return rest;
-  const [, spatie = "", woord = "", staart = ""] = m;
+/** Eén woord in enkelvoud of meervoud. */
+function woordGetal(woord: string, meervoud: boolean): string {
   const laag = woord.toLowerCase();
-  let ander = woord;
-  if (oud > 1 && nieuw <= 1) {
-    if (MEERVOUD[laag]) ander = MEERVOUD[laag];
-    else if (/[a-z]es$/.test(laag) && laag.length > 4 && /e$/.test(laag.slice(0, -1))) ander = woord.slice(0, -1); // courgettes → courgette
-  } else if (oud <= 1 && nieuw > 1 && Number.isInteger(nieuw)) {
-    if (ENKELVOUD[laag]) ander = ENKELVOUD[laag];
-    else if (/[a-z]e$/.test(laag) && laag.length > 3 && (!UNITS.includes(laag) || laag.endsWith("je"))) ander = `${woord}s`; // courgette → courgettes, snufje → snufjes
+  if (meervoud) {
+    if (ENKELVOUD[laag]) return ENKELVOUD[laag];
+    if (/(je|e|el|er|em)$/.test(laag) && laag.length > 2) return `${woord}s`; // snufje, courgette, wortel, peper
+    return woord;
   }
-  return `${spatie}${ander}${staart}`;
+  if (MEERVOUD[laag]) return MEERVOUD[laag];
+  if (laag.endsWith("'s")) return woord.slice(0, -2); // paprika's
+  // "kipfilets", "wortels", "courgettes", "spruitjes"; niet "kaas" of "ananas" (klinker voor de s).
+  if (laag.length > 4 && /[^aeiouys]s$|es$/.test(laag)) return woord.slice(0, -1);
+  return woord;
+}
+
+/**
+ * Het hoofdwoord in enkelvoud of meervoud zetten, passend bij de nieuwe hoeveelheid ("2 courgettes" × ½ → "1 courgette").
+ * Is het eerste woord een eenheid (teen, snufje, bosje), dan die; anders het laatste woord voor haakjes of komma
+ * ("1 grote ui" → "2 grote uien", niet "2 grotes ui").
+ */
+function passendGetal(rest: string, oud: number, nieuw: number): string {
+  let meervoud: boolean;
+  if (oud > 1 && nieuw <= 1) meervoud = false;
+  else if (oud <= 1 && nieuw > 1 && Number.isInteger(nieuw)) meervoud = true;
+  else return rest;
+  const eerste = /^(\s*)(\S+)/.exec(rest);
+  if (!eerste?.[2]) return rest;
+  const eenheid = eerste[2].toLowerCase();
+  if (UNITS.includes(eenheid) || MEERVOUD[eenheid] === "teen" || eenheid === "blikken") {
+    return `${eerste[1]}${woordGetal(eerste[2], meervoud)}${rest.slice(eerste[0].length)}`;
+  }
+  const knip = rest.search(/[(,]/);
+  const kern = knip >= 0 ? rest.slice(0, knip) : rest;
+  const staart = knip >= 0 ? rest.slice(knip) : "";
+  const laatste = /(\S+)(\s*)$/.exec(kern);
+  if (!laatste?.[1]) return rest;
+  return `${kern.slice(0, laatste.index)}${woordGetal(laatste[1], meervoud)}${laatste[2]}${staart}`;
 }
 
 /** Sleutel om hetzelfde ingrediënt te herkennen: naam en eenheid. */

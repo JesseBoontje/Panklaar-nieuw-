@@ -60,6 +60,21 @@ test("enkelvoud en meervoud passen bij de nieuwe hoeveelheid", () => {
   assert.equal(scaleIng("1 citroen", 1.5), "1,5 citroen"); // geen heel getal: enkelvoud blijft
   assert.equal(scaleIng("2 el olijfolie", 2), "4 el olijfolie");
   assert.equal(ingKey("2 uien"), ingKey("1 ui"));
+  // Keuring: bijvoeglijke naamwoorden blijven zoals ze zijn, het hoofdwoord verandert.
+  assert.equal(scaleIng("1 grote ui", 2), "2 grote uien");
+  assert.equal(scaleIng("1 rode paprika", 2), "2 rode paprika's");
+  assert.equal(scaleIng("1 hele kip", 2), "2 hele kippen");
+  assert.equal(scaleIng("1 middelgrote aubergine", 2), "2 middelgrote aubergines");
+  assert.equal(scaleIng("1 verse rode peper", 2), "2 verse rode pepers");
+  assert.equal(scaleIng("2 wortels", 0.5), "1 wortel");
+  assert.equal(scaleIng("2 kipfilets (300 g)", 0.5), "1 kipfilet (150 g)");
+  assert.equal(scaleIng("1 bosje peterselie", 2), "2 bosjes peterselie");
+  assert.equal(scaleIng("1 blik tomaten", 2), "2 blikken tomaten");
+  assert.equal(scaleIng("2 el olijfolie", 0.5), "1 el olijfolie");
+  assert.equal(scaleIng("500 g kaas", 0.5), "250 g kaas");
+  assert.equal(telOp([], ["1 kleine ui", "1 kleine ui"], "x")[0]?.tekst, "2 kleine uien");
+  // "tomaten" (vers) valt niet weg in "1 blik tomaten".
+  assert.equal(telOp([], ["1 blik tomaten", "tomaten"], "x").length, 2);
 });
 
 test("hetzelfde ingrediënt herkennen", () => {
