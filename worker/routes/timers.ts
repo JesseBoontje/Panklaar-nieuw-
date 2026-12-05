@@ -59,8 +59,10 @@ async function zetTimer(ctx: Ctx): Promise<Response> {
   const label = cleanName(body.label, 40);
   const minuten = typeof body.minuten === "number" && body.minuten > 0 && body.minuten <= 600 ? body.minuten : null;
   if (!id || !label || !minuten) throw new HttpError(400, "Deze timer klopt niet.");
-  const lopend = await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM timers WHERE user_id = ? AND stopped_at IS NULL AND sent_at IS NULL")
-    .bind(auth.wie.id)
+  const lopend = await ctx.env.DB.prepare(
+    "SELECT COUNT(*) AS n FROM timers WHERE user_id = ? AND stopped_at IS NULL AND sent_at IS NULL AND end_at > ?",
+  )
+    .bind(auth.wie.id, Date.now())
     .first<{ n: number }>();
   if ((lopend?.n ?? 0) >= MAX_TIMERS) throw new HttpError(409, `Er lopen al ${MAX_TIMERS} timers.`);
   const nu = Date.now();

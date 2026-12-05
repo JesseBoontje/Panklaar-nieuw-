@@ -123,6 +123,8 @@ export async function stuurMelding(env: Env, abon: Abonnement, data: { titel: st
   const body = await versleutel(enc.encode(JSON.stringify(data)), vanB64url(abon.p256dh), vanB64url(abon.auth));
   const antwoord = await fetch(abon.endpoint, {
     method: "POST",
+    // Nooit doorgestuurd worden naar een ander adres.
+    redirect: "manual",
     headers: {
       Authorization: await vapidKop(sleutels, abon.endpoint, env.MAIL_VAN ?? "panklaar@djez.app"),
       "Content-Encoding": "aes128gcm",

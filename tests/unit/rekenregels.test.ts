@@ -78,13 +78,13 @@ test("ingrediënten per kookstap", () => {
   assert.deepEqual(stap3, ["1 ui", "2 tenen knoflook", "2 el olijfolie"]);
 });
 
-test("timerlabels zoals in de oude app", () => {
-  // [stap, plek van de tijd, label] voor de risotto, zoals de oude Panklaar ze maakte.
+test("timerlabels: wat er gaar wordt, niet de olie of bouillon (wens Jesse)", () => {
+  // [stap, label] voor de risotto. De oude app gaf "olijfolie" bij stap 2 en 3 en "kippenbouillon" bij stap 6.
   const verwacht: [number, string][] = [
-    [1, "olijfolie"],
-    [2, "olijfolie"],
+    [1, "kipfilets"], // "bak hem in 1 el olijfolie"
+    [2, "ui en knoflook"], // "fruit ze in ... olijfolie"
     [3, "risottorijst"],
-    [5, "kippenbouillon"],
+    [5, "risottorijst"], // bouillon erbij; de rijst wordt gaar
     [6, "spinazie"],
     [8, "rusten"],
   ];
@@ -95,6 +95,9 @@ test("timerlabels zoals in de oude app", () => {
   }
   assert.equal(labelFromStep("Laat 10 min trekken", 5), "trekken");
   assert.equal(labelFromStep("Kook de eieren 6 min", 15), "eieren");
+  const pasta = ["300 g pasta", "2 l water", "1 el zout", "2 el olijfolie", "1 courgette"];
+  assert.equal(timerLabel("Kook de pasta in ruim water met zout 9 min.", pasta, 37), "pasta");
+  assert.equal(timerLabel("Bak de courgette in 2 el olijfolie 6 min.", pasta, 34), "courgette");
 });
 
 test("bereik vooraan: beide getallen omrekenen (recept voor 4)", () => {
@@ -139,9 +142,9 @@ test("timer per stap van de risotto (zoals de oude app)", async () => {
   const { stapTimer } = await import("../../shared/kookstap.ts");
   const t = (i: number) => stapTimer(risotto.steps[i] ?? "", risotto.ingredients, risotto.steps.slice(0, i));
   assert.equal(t(0), null); // verwarmen, geen minuten
-  assert.deepEqual(t(1), { minuten: 8, label: "olijfolie" }); // "6 tot 8 min": het getal vlak voor min
-  assert.deepEqual(t(2), { minuten: 3, label: "olijfolie" });
-  assert.deepEqual(t(5), { minuten: 20, label: "kippenbouillon" });
+  assert.deepEqual(t(1), { minuten: 8, label: "kipfilets" }); // "6 tot 8 min": het getal vlak voor min
+  assert.deepEqual(t(2), { minuten: 3, label: "ui en knoflook" });
+  assert.deepEqual(t(5), { minuten: 20, label: "risottorijst" });
   assert.deepEqual(t(8), { minuten: 2, label: "rusten" });
 });
 
