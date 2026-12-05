@@ -3,7 +3,7 @@
 ## Wat het is
 De kookapp van Jesse en zijn vriendin: recepten, kookstand met timers en bewegende kookplaatjes, gezinsleden met allergieën, weekplanner, voorraad en boodschappen. Een eigen app met een eigen server. Hij werkt met Frits samen, maar alleen via een API-koppeling.
 
-**Stand (19 november 2026):** de werktekening is af (`docs/werktekening/`, bouwstappen B1–B6 in `04-bouwstappen.md`). Stap B1 (fundering en inloggen) staat op de branch `stap/b1-inloggen`: B1a (schermen, stijl, router, tests) en B1b (rekenregels) zijn af en lokaal getest; nog geen proeflink. Werkstand en volgende stap: `werk/overdracht.md` en `werk/takenbord.md`.
+**Stand (19 november 2026):** de werktekening is af (`docs/werktekening/`, bouwstappen B1–B6 in `04-bouwstappen.md`). B1 (inloggen, huis) en B2a (recepten) staan live op panklaar.djez.app. Werkstand en volgende stap: `werk/overdracht.md` en `werk/takenbord.md`.
 
 ## Niet door elkaar halen
 Er zijn drie repo's. Houd ze uit elkaar.
@@ -52,3 +52,4 @@ Het uiterlijk van de oude Panklaar, niet dat van Frits. Pen op papier, wiebelend
 - 2026-11-18: naar Frits gaan geen recepten, alleen boodschappen. Bij elke regel staat voor welk gerecht hij is en hoeveel (wens Jesse).
 - 2026-11-18: P0/P1 begonnen op de branch `stap/p0-p1-inloggen`. Klaar: de D1-databases `panklaar` (230a7e4a…) en `panklaar-preview` (fe7ba79d…), nog zonder migraties, plus de inlog-server en de inlogschermen uit Frits. Nog te doen: het startscherm, het scherm Jij, de stijl, de tests, de koppeling met Workers Builds en de proeflink. Gestopt op verzoek van Jesse vanwege de weeklimiet; verder na dinsdag 24 november 15:00.
 - 2026-11-19: werktekening afgemaakt. Bouwstappen samengevoegd tot B1–B6 (ongeveer 5 bouwsessies), met keurlijst per stap en vaste migratienummers. V5 en V6 gelden als aanname (advies). Werkmap `werk/` aangemaakt.
+- 2026-12-05: B1 en B2a live op panklaar.djez.app (de oude Panklaar is daar overschreven, keuze Jesse; geen recepten mee). Nieuwe stappen in het plan: B7 MCP voor Claude (na B4) en B8 feed met recepten van andere gebruikers (eerst ontwerpronde; botst met "privé tot je deelt", dus delen alleen per recept en bewust).
