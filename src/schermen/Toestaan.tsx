@@ -84,7 +84,14 @@ export function Toestaan({ verzoek, klaar, opUitgelogd }: Props) {
               <span>Nooit wissen of delen, en nooit je gezinsleden of allergieën. Alleen wat jij zelf ook ziet.</span>
             </p>
           </section>
-          <p class="zacht">Ontkoppelen kan altijd in Jij.</p>
+          {info.vertrouwd ? (
+            <p class="zacht">Daarna ga je terug naar {info.terugNaar}. Ontkoppelen kan altijd in Jij.</p>
+          ) : (
+            <p class="fout" role="alert">
+              <Icoon naam="alert" />
+              <span>Let op: dit gaat daarna naar {info.terugNaar || "een onbekend adres"}, niet naar Claude. Weiger als je dit niet zelf begon.</span>
+            </p>
+          )}
           <div class="acties">
             <button class="knop groot" type="button" disabled={bezig} onClick={() => void beslis(true)}>
               <Icoon naam="check" />

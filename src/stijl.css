@@ -295,3 +295,4 @@ label.knop { cursor: pointer; }
 .koppelingen li div { display: flex; flex-direction: column; min-width: 0; }
 .adres-rij { display: flex; gap: 10px; align-items: center; margin: 10px 0; }
 .adres { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 15px; }
+.toestaan .titel { overflow-wrap: anywhere; }

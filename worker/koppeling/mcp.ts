@@ -213,7 +213,7 @@ function maakServer(env: Env, buiten: Request, ik: Ik, wie: Wie, rechten: string
         required: ["url"],
         additionalProperties: false,
       }),
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     },
     async (invoer: unknown) => {
       if (!magSchrijven) return geenRecht("iets toevoegen");
@@ -248,7 +248,7 @@ function maakServer(env: Env, buiten: Request, ik: Ik, wie: Wie, rechten: string
   server.registerTool(
     "plan_dag",
     {
-      description: "Zet een recept op een dag in de weekplanning (vervangt wat er die dag stond). Alleen als de gebruiker daarom vraagt.",
+      description: "Zet een recept op een dag in de weekplanning (vervangt het recept dat er die dag stond; wie kookt blijft staan). Alleen als de gebruiker daarom vraagt.",
       inputSchema: schema({
         type: "object",
         properties: {
@@ -265,7 +265,10 @@ function maakServer(env: Env, buiten: Request, ik: Ik, wie: Wie, rechten: string
       if (!magSchrijven) return geenRecht("iets toevoegen");
       const { dag, recept, porties } = invoer as { dag: string; recept: string; porties: number };
       if (typeof dag !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dag)) return antwoord({ fout: "Onbekende dag." }, true);
-      const { ok, data } = await api("PUT", `/api/week/${dag}`, { recept, porties });
+      // Wie er die dag al kookte, blijft staan (Claude kiest geen kok).
+      const oud = await api("GET", `/api/week?van=${dag}`);
+      const kok = oud.ok ? ((oud.data.week as { dag: string; kok: string | null }[] | undefined)?.find((d) => d.dag === dag)?.kok ?? null) : null;
+      const { ok, data } = await api("PUT", `/api/week/${dag}`, { recept, porties, kok });
       if (!ok) return fout(data);
       return antwoord({ gepland: true, dag });
     },
@@ -322,9 +325,9 @@ export const mcpHandler = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const props = (ctx as ExecutionContext & { props?: Partial<KoppelProps> }).props;
     const rechten = (ctx as ExecutionContext & { auth?: { scope?: string[] } }).auth?.scope ?? [];
-    if (!props?.userId || !props.koppeling || !(await isActief(env, props.koppeling, props.userId))) return geweigerd();
+    if (!props?.userId || !props.koppeling) return geweigerd();
     const [wie, ik] = await Promise.all([laadWie(env, props.userId), loadIk(env, props.userId)]);
-    if (!wie || !ik) return geweigerd();
+    if (!wie || !ik || !(await isActief(env, props.koppeling, props.userId, wie.huis))) return geweigerd();
     const handler = createMcpHandler(() => maakServer(env, request, ik, wie, rechten), { responseMode: "json" });
     return handler.fetch(request);
   },

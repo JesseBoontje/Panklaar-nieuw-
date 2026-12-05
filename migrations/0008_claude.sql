@@ -1,7 +1,7 @@
 -- B7: de Claude-koppeling (MCP). Welke koppelingen er zijn en of ze ontkoppeld zijn.
 -- De toegangsbewijzen zelf staan (als hash) in KV (OAUTH_KV) bij de OAuth-bibliotheek. KV kan tot een minuut
 -- achterlopen; daarom staan de koppelingen en "ontkoppeld" hier, zodat ontkoppelen meteen werkt.
--- 0007 blijft vrij voor de koppeling met Frits (B5). Alleen toevoegen.
+-- 0007 blijft vrij voor stap B5. Alleen toevoegen.
 CREATE TABLE koppelingen (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id),

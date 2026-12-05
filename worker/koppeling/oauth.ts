@@ -49,6 +49,35 @@ export function isPanklaarAdres(origin: string): boolean {
 
 type Handler = { fetch: (request: Request, env: Env, ctx: ExecutionContext) => Promise<Response> };
 
+/** Terugadressen die we vertrouwen: Claude zelf, en lokaal testen. */
+export function isClaudeTerugadres(adres: string): boolean {
+  try {
+    const u = new URL(adres);
+    if (u.protocol === "https:" && (u.hostname === "claude.ai" || u.hostname === "claude.com")) return true;
+    return u.protocol === "http:" && (u.hostname === "localhost" || u.hostname === "127.0.0.1");
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * POST /oauth/register: alleen apps die terugkeren naar Claude mogen zich aanmelden. Zo kan niemand een eigen app
+ * "Claude" noemen en met een link toestemming lospeuteren. Geeft een weigering terug, of null als het mag.
+ */
+export async function weigerVreemdeApp(request: Request): Promise<Response | null> {
+  let adressen: unknown;
+  try {
+    adressen = ((await request.clone().json()) as { redirect_uris?: unknown }).redirect_uris;
+  } catch {
+    adressen = null;
+  }
+  if (Array.isArray(adressen) && adressen.length > 0 && adressen.every((a) => typeof a === "string" && isClaudeTerugadres(a))) return null;
+  return new Response(JSON.stringify({ error: "invalid_redirect_uri", error_description: "Panklaar koppelt alleen met Claude." }), {
+    status: 400,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
 /** De instellingen voor één webadres: het toegangsbewijs hoort bij precies dat adres. */
 export function opties(origin: string, mcp: Handler, app: Handler): OAuthProviderOptions<Env> {
   return {
@@ -154,7 +183,13 @@ export async function bekijkVerzoek(env: Env, id: unknown): Promise<KoppelVerzoe
   const v = await leesVerzoek(env, id);
   // Zonder rechten vraagt de app toch om lezen (dat is het minimum).
   const rechten = v.rechten.length ? v.rechten : [LEZEN];
-  return { app: v.app, lezen: rechten.includes(LEZEN), schrijven: rechten.includes(SCHRIJVEN) };
+  let terug = "";
+  try {
+    terug = new URL(new URL(v.url).searchParams.get("redirect_uri") ?? "").hostname;
+  } catch {
+    terug = "";
+  }
+  return { app: v.app, lezen: rechten.includes(LEZEN), schrijven: rechten.includes(SCHRIJVEN), terugNaar: terug, vertrouwd: terug === "claude.ai" || terug === "claude.com" };
 }
 
 /** Toestaan of weigeren. Geeft het adres terug waar de app de gebruiker heen stuurt (terug naar Claude). */
@@ -226,9 +261,9 @@ export async function ontkoppel(env: Env, wie: Wie, origin: string, koppeling: u
 }
 
 /** Mag deze koppeling (nog)? Alleen als hij bestaat, bij deze gebruiker hoort en niet ontkoppeld is. */
-export async function isActief(env: Env, koppeling: string, userId: string): Promise<boolean> {
-  const r = await env.DB.prepare("SELECT revoked_at FROM koppelingen WHERE id = ? AND user_id = ?")
-    .bind(koppeling, userId)
+export async function isActief(env: Env, koppeling: string, userId: string, huis: string): Promise<boolean> {
+  const r = await env.DB.prepare("SELECT revoked_at FROM koppelingen WHERE id = ? AND user_id = ? AND household_id = ?")
+    .bind(koppeling, userId, huis)
     .first<{ revoked_at: number | null }>();
   return r !== null && r.revoked_at === null;
 }

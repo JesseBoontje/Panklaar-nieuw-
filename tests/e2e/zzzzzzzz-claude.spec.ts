@@ -13,7 +13,7 @@ interface Koppeling {
   gereedschap: (naam: string, args?: object) => Promise<{ fout: boolean; inhoud: Record<string, unknown> }>;
 }
 
-async function koppel(api: APIRequestContext, page: Page, kies: "Toestaan" | "Weigeren"): Promise<Koppeling | null> {
+async function koppel(api: APIRequestContext, page: Page, kies: "Toestaan" | "Weigeren", eerstInloggen?: () => Promise<void>): Promise<Koppeling | null> {
   const reg = await api.post("/oauth/register", { data: { client_name: "Claude", redirect_uris: [TERUG], token_endpoint_auth_method: "none" } });
   expect(reg.status()).toBe(201);
   const { client_id } = (await reg.json()) as { client_id: string };
@@ -36,8 +36,15 @@ async function koppel(api: APIRequestContext, page: Page, kies: "Toestaan" | "We
   });
   await page.goto(`/authorize?${params}`);
   await expect(page).toHaveURL(/\/toestaan$/);
+  if (eerstInloggen) {
+    // Nog niet ingelogd: eerst het inlogscherm; het verzoek wacht tot na het inloggen.
+    await expect(page.getByRole("heading", { name: "Welkom terug" })).toBeVisible();
+    await eerstInloggen();
+    await page.reload();
+  }
   await expect(page.getByRole("heading", { name: "Claude wil bij jouw Panklaar" })).toBeVisible();
   await expect(page.getByText("Recepten toevoegen, een dag plannen en boodschappen erbij zetten")).toBeVisible();
+  await expect(page.getByText("Daarna ga je terug naar claude.ai.", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: kies }).click();
   await expect.poll(() => terugAdres).toContain(TERUG);
   const terug = new URL(terugAdres);
@@ -86,10 +93,16 @@ test("claude: zonder toegangsbewijs niets, en weigeren geeft geen toegang", asyn
   expect(meta.scopes_supported).toEqual(expect.arrayContaining(["panklaar:lezen", "panklaar:schrijven"]));
   expect((await api.post("/mcp", { headers: { Authorization: "Bearer onzin" }, data: {} })).status()).toBe(401);
 
+  // Een app die niet naar Claude terugkeert, mag zich niet aanmelden (geen nagemaakte "Claude").
+  const vreemd = await api.post("/oauth/register", { data: { client_name: "Claude", redirect_uris: ["https://evil.example/cb"], token_endpoint_auth_method: "none" } });
+  expect(vreemd.status()).toBe(400);
+
+  // Eerst inloggen, daarna Toestaan (hier: Weigeren).
   const jesse = sql("SELECT id FROM users WHERE name = 'Jesse'")[0] as { id: string };
   context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  await context.setExtraHTTPHeaders({ Cookie: `__Host-panklaar=${await sessieVoor(jesse.id)}` });
-  expect(await koppel(api, await context.newPage(), "Weigeren")).toBeNull();
+  const koekje = await sessieVoor(jesse.id);
+  const ctx = context;
+  expect(await koppel(api, await context.newPage(), "Weigeren", () => ctx.setExtraHTTPHeaders({ Cookie: `__Host-panklaar=${koekje}` }))).toBeNull();
   await api.dispose();
 });
 
@@ -148,7 +161,14 @@ test("claude: koppelen, zoeken, toevoegen, plannen en boodschappen; niets van ee
   // Plannen: eigen recept wel, dat van Sam niet.
   const week = await k.gereedschap("week");
   const morgen = (week.inhoud.week as { dag: string }[])[1]?.dag ?? "";
+  // Wie er kookte, blijft staan.
+  const jApi = await playwright.request.newContext({ baseURL: ADRES, extraHTTPHeaders: { Origin: ADRES, Cookie: `__Host-panklaar=${await sessieVoor(jesse.id)}` } });
+  const ander = (await (await jApi.post("/api/recepten", { data: { naam: "Oude soep", soort: "diner", porties: 2, ingredienten: ["1 ui"], stappen: [] } })).json()).recept.id as string;
+  expect((await jApi.put(`/api/week/${morgen}`, { data: { recept: ander, kok: sam.userId, porties: 2 } })).status()).toBe(200);
   expect((await k.gereedschap("plan_dag", { dag: morgen, recept: id, porties: 3 })).fout).toBe(false);
+  const naPlan = (await k.gereedschap("week")).inhoud.week as { dag: string; receptNaam: string; kok: string | null; porties: number }[];
+  expect(naPlan.find((d) => d.dag === morgen)).toMatchObject({ receptNaam: "Claude-kip", kok: sam.userId, porties: 3 });
+  await jApi.dispose();
   expect(JSON.stringify((await k.gereedschap("week")).inhoud)).toContain("Claude-kip");
   expect((await k.gereedschap("plan_dag", { dag: morgen, recept: geheim, porties: 2 })).fout).toBe(true);
 

@@ -1,7 +1,7 @@
 import { handleApi } from "./api.ts";
 import type { Env } from "./env.ts";
 import { mcpHandler } from "./koppeling/mcp.ts";
-import { autoriseer, isPanklaarAdres, providerVoor } from "./koppeling/oauth.ts";
+import { autoriseer, isPanklaarAdres, providerVoor, weigerVreemdeApp } from "./koppeling/oauth.ts";
 
 export { TimerWekker } from "./wekker.ts";
 
@@ -26,6 +26,10 @@ export default {
     const url = new URL(request.url);
     if (isKoppelPad(url.pathname)) {
       if (!env.OAUTH_KV || !isPanklaarAdres(url.origin)) return new Response("De koppeling met Claude staat hier niet aan.", { status: 404 });
+      if (url.pathname === "/oauth/register" && request.method === "POST") {
+        const weiger = await weigerVreemdeApp(request);
+        if (weiger) return weiger;
+      }
       return providerVoor(url.origin, mcpHandler, app).fetch(request, env, ctx);
     }
     return app.fetch(request, env);

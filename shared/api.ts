@@ -116,6 +116,10 @@ export interface KoppelVerzoek {
   app: string;
   lezen: boolean;
   schrijven: boolean;
+  /** Waar het daarna heen gaat (de host van het terugadres), bijvoorbeeld "claude.ai". */
+  terugNaar: string;
+  /** true als dat Claude zelf is. */
+  vertrouwd: boolean;
 }
 
 /** B7: een gekoppelde app in Jij. */
