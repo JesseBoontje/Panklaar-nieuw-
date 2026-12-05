@@ -2,6 +2,7 @@
 import { waarschuwingen } from "../../shared/gezin.ts";
 import type { Gezinslid } from "../../shared/gezin.ts";
 import { scaleIng } from "../../shared/ingredient.ts";
+import { schaalStap } from "../../shared/kookstap.ts";
 import { beantwoordVraag } from "../ai.ts";
 import { HttpError, json, readJson } from "../http.ts";
 import { rem } from "../rem.ts";
@@ -38,7 +39,13 @@ async function vraag(ctx: Ctx): Promise<Response> {
   const antwoord = await beantwoordVraag(
     ctx.env,
     auth.wie,
-    { naam: recept.naam, ingredienten: recept.ingredienten.map((i) => scaleIng(i, porties / recept.porties)), stappen: recept.stappen, stap, letOp },
+    {
+      naam: recept.naam,
+      ingredienten: recept.ingredienten.map((i) => scaleIng(i, porties / recept.porties)),
+      stappen: recept.stappen.map((s) => schaalStap(s, recept.ingredienten, porties / recept.porties)),
+      stap,
+      letOp,
+    },
     tekst,
   );
   return json({ antwoord });

@@ -108,7 +108,7 @@ export function Kookstand({ recept, factor, gezin = [], opSluit }: { recept: Rec
     const v = vraag.trim();
     if (v.length < 3 || vraagBezig) return;
     // Eerst het recept zelf (werkt ook zonder bereik en kost niets).
-    const zelf = receptAntwoord(v, recept.ingredienten.map((r) => scaleIng(r, factor)), stappen);
+    const zelf = receptAntwoord(v, recept.ingredienten.map((r) => scaleIng(r, factor)), stappen.map((s) => schaalStap(s, recept.ingredienten, factor)));
     if (zelf) return zetAntwoord({ tekst: zelf, bron: "recept" });
     zetVraagBezig(true);
     try {

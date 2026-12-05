@@ -336,4 +336,10 @@ test("vragen tijdens koken zonder AI (zoals de oude app)", async () => {
   assert.equal(receptAntwoord("Hoeveel rijst heb ik nodig?", ing, risotto.steps), "400 g risottorijst (arborio of carnaroli)");
   assert.match(receptAntwoord("Hoe lang moet de spinazie?", ing, risotto.steps) ?? "", /2 min slinken/);
   assert.equal(receptAntwoord("Kan ik de wijn vervangen?", ing, risotto.steps), null); // dat is voor de AI
+  // Tijdvragen tonen de stappen met dezelfde (omgerekende) hoeveelheden als het scherm.
+  const { schaalStap } = await import("../../shared/kookstap.ts");
+  const stappen = risotto.steps.map((s) => schaalStap(s, risotto.ingredients, 2));
+  const tijd = receptAntwoord("Hoe lang duurt het?", ing, stappen) ?? "";
+  assert.match(tijd, /400 g risottorijst/);
+  assert.doesNotMatch(tijd, /\b200 g risottorijst/);
 });
