@@ -10,4 +10,6 @@ Werkwijze: per onderdeel afmaken, dan schatting van het volgende en wachten op J
 | B3 Kookstand en timers (B3a + B3b) | architect | (op main) | **live** (5 dec, pull requests #9 en #10) | Jesse test meldingen op zijn iPhone |
 | B4a Recept inladen | architect | (op main) | **live** (5 dec) | Jesse zet ANTHROPIC_API_KEY |
 | B4b Gezin en allergieën | architect | (op main) | **live** (5 dec, #13) | Jesse vult gezin in |
-| B4c plannen/voorraad/boodschappen, B4d vragen tijdens koken | — | — | volgende | Ja van Jesse |
+| B4c Week, boodschappen, voorraad | architect | (op main) | **live** (5 dec, #14) | Jesse test |
+| B4d Vragen tijdens koken | — | — | volgende | AI-sleutel nodig |
+| B5 Koppeling Frits | — | — | wacht op Frits-kant (B22) | |
