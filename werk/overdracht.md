@@ -25,7 +25,7 @@ Laatst bijgewerkt: 19 november 2026 (B1c bezig, 4 dec), door de Panklaar-archite
 ## Live zetten (4 dec, Jesse: "Zet meteen live ik hoef geen test versie")
 - Productiedatabase `panklaar`: migratie 0001 toegepast via de Cloudflare-tool (wrangler-proxysleutel werkt niet meer), en in d1_migrations vastgelegd.
 - `wrangler.jsonc` kreeg de route panklaar.djez.app (custom domain), gelijk aan de oude app.
-- Pull request #2 gemerged naar main. Live gaat pas als Jesse Workers Builds van Worker `panklaar` omzet naar Panklaar-nieuw- en het geheim SETUP_TOKEN zet.
+- Pull request #2 gemerged naar main. 4/5 dec: Jesse heeft Workers Builds van Worker `panklaar` omgezet naar Panklaar-nieuw- en SETUP_TOKEN gezet. De koppeling kwam ná de merge, dus een nieuwe commit op main is nodig om de eerste bouw te starten.
 
 ## Besluiten van Jesse
 - V1 eigen Worker in bestaand account, V2 panklaar.djez.app, V3 repo, V4 gezinsgegevens op de server alleen voor het eigen huis, V7 eigen inlog met Face ID, V8 naar Frits alleen boodschappen (met gerecht en hoeveelheid).
