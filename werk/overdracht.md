@@ -69,8 +69,9 @@ Laatst bijgewerkt: 5 december 2026 (B3 live), door de Panklaar-architect (sessio
 - Timerlabels: wat er gaar wordt, nooit olie/boter/bouillon/water; "bak hem" kijkt terug (wens Jesse, 5 dec).
 - Keurmeester: goed; gerepareerd: push volgt geen doorverwijzing, telling lopende timers.
 
-## B4a (5 dec, gebouwd)
+## B4a (5 dec, live: #11, #12)
 - Recept inladen uit link, foto of tekst: worker/routes/inladen.ts, worker/ai.ts (Claude claude-sonnet-5-5 via @anthropic-ai/sdk, structured output, effort low; budget $5/maand/huis in ai_usage, migratie 0004). Link: eerst JSON-LD (schema.org Recipe) zonder AI, anders AI op de paginatekst. Niets wordt bewaard tot de gebruiker het formulier bewaart.
+- Getest: 24kitchen.nl levert receptgegevens (werkt zonder AI). ah.nl en leukerecepten.nl gaven 403 vanaf de cloudsessie; mogelijk ook vanaf Cloudflare. Dan meldt de app: maak een schermafbeelding en laad die in als foto.
 - Nodig van Jesse: geheim ANTHROPIC_API_KEY in Cloudflare (Worker panklaar › Settings › Variables and Secrets).
 
 ## Eerstvolgende stap

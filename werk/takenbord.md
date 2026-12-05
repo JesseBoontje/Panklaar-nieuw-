@@ -8,4 +8,5 @@ Werkwijze: per onderdeel afmaken, dan schatting van het volgende en wachten op J
 | B2a Recepten maken/bekijken/porties/bewerken/wissen+Terug, huis/privé | architect | `stap/b2-recepten` | **live** (5 dec, pull request #5) | Jesse test op zijn iPhone |
 | B2b Foto's (R2) en bewegende plaatjes | architect | (op main) | **live** (5 dec, pull request #8) | Overzetten oude Panklaar vervalt: Jesse had geen recepten die mee moeten (5 dec) |
 | B3 Kookstand en timers (B3a + B3b) | architect | (op main) | **live** (5 dec, pull requests #9 en #10) | Jesse test meldingen op zijn iPhone |
-| B4 AI, gezin en plannen | — | — | volgende | Jesse: Anthropic- en OpenAI-sleutel als geheim |
+| B4a Recept inladen | architect | (op main) | **live** (5 dec) | Jesse zet ANTHROPIC_API_KEY |
+| B4b Gezin en allergieën, B4c plannen/voorraad/boodschappen, B4d vragen tijdens koken | — | — | volgende | Ja van Jesse |
