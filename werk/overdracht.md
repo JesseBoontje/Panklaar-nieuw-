@@ -1,6 +1,6 @@
 # Overdrachtsbon
 
-Laatst bijgewerkt: 5 december 2026 (B2a live), door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
+Laatst bijgewerkt: 5 december 2026 (B2b gebouwd), door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
 
 ## Waar Jesse om vroeg (zijn woorden)
 "Bouw eerst een werktekening. Bouw daarna op een efficiënte manier Panklaar stap voor stap."
@@ -55,8 +55,13 @@ Laatst bijgewerkt: 5 december 2026 (B2a live), door de Panklaar-architect (sessi
 - Bij B1: Workers Builds koppelen, Email Routing voor panklaar@djez.app, later het domein en de welkomstcode.
 - Bij B5: of de naam van het gerecht van vanavond naar Frits mag (kaart "Vanavond").
 
+## B2b (5 dec)
+- R2-buckets `panklaar-fotos` en `panklaar-fotos-preview` aangemaakt (privé). Foto per recept: PUT/DELETE/GET /api/recepten/:id/foto (worker/routes/fotos.ts), in de app omgezet naar JPEG max 1600 px (src/foto.ts).
+- Bewegende plaatjes: shared/beweging.ts kiest op het werkwoord, src/beweging/Beweging.tsx tekent (uit docs/ontwerp-panklaar.html). Per stap in het recept. Stil bij Minder beweging.
+- Keurmeester foto's: goed; gerepareerd: losse foto's bij gelijktijdig opslaan, reuzenplaatjes (>4096 px) geweigerd. Open: gewiste recepten houden hun foto (nodig voor Terug); opruimtaak later.
+
 ## Eerstvolgende stap
-B2b: foto's bij recepten (R2 `panklaar-fotos` aanmaken, upload met soort/grootte-controle, HEIC→JPEG in de app) en de bewegende plaatjes (zie 02-schermen-en-beweging.md). Groot; mogelijk met 2 aannemers (src/beweging/ en worker/routes/fotos.ts). Daarna B3 kookstand.
+B3 kookstand en timers. Oude tekst B2b: foto's bij recepten (R2 `panklaar-fotos` aanmaken, upload met soort/grootte-controle, HEIC→JPEG in de app) en de bewegende plaatjes (zie 02-schermen-en-beweging.md). Groot; mogelijk met 2 aannemers (src/beweging/ en worker/routes/fotos.ts). Daarna B3 kookstand.
 
 Ouder:
 B1c na ja van Jesse (Jesse koppelt Workers Builds, migratie 0001 op `panklaar-preview`, pull request, keurmeester, testlink + proef-koppellink).

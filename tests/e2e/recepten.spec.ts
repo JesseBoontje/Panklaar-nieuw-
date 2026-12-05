@@ -149,3 +149,20 @@ test("recepten op 390 pixels: zoeken, soort, geen zijwaarts scrollen, knoppen gr
   expect(await jesse.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await jesse.screenshot({ path: "test-results/formulier-390.png", fullPage: true });
 });
+
+test("bewegende plaatjes per stap, en stil bij Minder beweging", async () => {
+  await jesse.goto("/");
+  await jesse.getByRole("button", { name: "Recepten", exact: true }).click();
+  await jesse.getByRole("button", { name: /Risotto van Lisa/ }).click();
+  await expect(jesse.locator(".stappen .beweging")).toHaveCount(2);
+  expect(await jesse.locator(".stappen .beweging").evaluateAll((e) => e.map((x) => x.getAttribute("aria-label")))).toEqual([
+    "Koken",
+    "Bakken in de pan",
+  ]);
+  const draait = () => jesse.locator(".stappen .beweging .vlam").first().evaluate((e) => getComputedStyle(e).animationName);
+  expect(await draait()).toBe("bw-flakker");
+  await jesse.screenshot({ path: "test-results/beweging-390.png", fullPage: true });
+  await jesse.emulateMedia({ reducedMotion: "reduce" });
+  expect(await draait()).toBe("none");
+  await jesse.emulateMedia({ reducedMotion: "no-preference" });
+});

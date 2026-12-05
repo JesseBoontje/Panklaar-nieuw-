@@ -30,11 +30,13 @@
     }
   ],
   // Remt inlogpogingen: hooguit 30 per minuut per internetadres (per soort verzoek).
+  "r2_buckets": [{ "binding": "FOTOS", "bucket_name": "panklaar-fotos" }],
   "ratelimits": [{ "name": "RATE", "namespace_id": "2001", "simple": { "limit": 30, "period": 60 } }],
   "observability": { "enabled": true, "head_sampling_rate": 1 },
   "previews": {
     "vars": { "MAIL_VAN": "panklaar@djez.app" },
     "send_email": [{ "name": "MAIL" }],
+    "r2_buckets": [{ "binding": "FOTOS", "bucket_name": "panklaar-fotos-preview" }],
     "ratelimits": [{ "name": "RATE", "namespace_id": "2002", "simple": { "limit": 30, "period": 60 } }],
     "d1_databases": [
       {

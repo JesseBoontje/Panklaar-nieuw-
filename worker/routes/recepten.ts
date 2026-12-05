@@ -37,6 +37,7 @@ interface Rij {
   steps: string;
   revision: number;
   updated_at: number;
+  photo_key: string | null;
 }
 
 function lijst(json: string): string[] {
@@ -48,7 +49,7 @@ function lijst(json: string): string[] {
   }
 }
 
-function naarRecept(r: Rij, auth: Auth): Recept {
+export function naarRecept(r: Rij, auth: Auth): Recept {
   return {
     id: r.id,
     naam: r.name,
@@ -65,7 +66,13 @@ function naarRecept(r: Rij, auth: Auth): Recept {
     benMaker: r.owner_id === auth.wie.id,
     maker: r.maker,
     bijgewerkt: r.updated_at,
+    foto: fotoVersie(r.photo_key),
   };
+}
+
+/** Het laatste stukje van de fotosleutel is uniek per upload: handig om de cache te verversen. */
+export function fotoVersie(sleutel: string | null): string | null {
+  return sleutel ? (sleutel.split("/").pop() ?? null) : null;
 }
 
 /** Eén regel tekst uit een lijst: netjes, zonder stuurtekens, met een maximum. */
@@ -121,9 +128,9 @@ export function leesInvoer(body: Record<string, unknown>): ReceptInvoer {
 }
 
 const KOLOMMEN = `r.id, r.owner_id, u.name AS maker, r.visibility, r.name, r.kind, r.minutes, r.servings, r.level, r.note,
-  r.ingredients, r.steps, r.revision, r.updated_at`;
+  r.ingredients, r.steps, r.revision, r.updated_at, r.photo_key`;
 
-async function leesEen(ctx: Ctx, auth: Auth, id: string): Promise<Rij> {
+export async function leesEen(ctx: Ctx, auth: Auth, id: string): Promise<Rij> {
   const v = zichtbaarRecept(auth.wie, "r");
   const rij = await ctx.env.DB.prepare(
     `SELECT ${KOLOMMEN} FROM recipes r JOIN users u ON u.id = r.owner_id WHERE r.id = ? AND ${v.sql}`,
@@ -138,11 +145,11 @@ async function lijstRecepten(ctx: Ctx): Promise<Response> {
   const auth = await requireUser(ctx.env, ctx.request);
   const v = zichtbaarRecept(auth.wie, "r");
   const { results } = await ctx.env.DB.prepare(
-    `SELECT r.id, r.name, r.kind, r.minutes, r.servings, r.visibility, r.updated_at FROM recipes r
+    `SELECT r.id, r.name, r.kind, r.minutes, r.servings, r.visibility, r.updated_at, r.photo_key FROM recipes r
      WHERE ${v.sql} ORDER BY r.name COLLATE NOCASE`,
   )
     .bind(...v.params)
-    .all<{ id: string; name: string; kind: Soort; minutes: number | null; servings: number; visibility: Zichtbaar; updated_at: number }>();
+    .all<{ id: string; name: string; kind: Soort; minutes: number | null; servings: number; visibility: Zichtbaar; updated_at: number; photo_key: string | null }>();
   const recepten: ReceptKaart[] = results.map((r) => ({
     id: r.id,
     naam: r.name,
@@ -151,6 +158,7 @@ async function lijstRecepten(ctx: Ctx): Promise<Response> {
     porties: r.servings,
     zichtbaar: r.visibility,
     bijgewerkt: r.updated_at,
+    foto: fotoVersie(r.photo_key),
   }));
   return json({ recepten });
 }

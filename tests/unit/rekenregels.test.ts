@@ -103,3 +103,34 @@ test("bereik vooraan: beide getallen omrekenen (recept voor 4)", () => {
   assert.equal(scaleIng("100 – 150 ml room", 2), "200-300 ml room");
   assert.equal(scaleIng("250 g rijst", 1 / 4), "62,5 g rijst");
 });
+
+test("bewegend plaatje per stap van de spinazierisotto", async () => {
+  const { kiesBeweging } = await import("../../shared/beweging.ts");
+  assert.deepEqual(risotto.steps.map(kiesBeweging), [
+    "koken", // verwarm de bouillon
+    "bakken", // bak de kip 6 tot 8 min
+    "bakken", // fruit ui en knoflook 3 min
+    "bakken", // bak de rijst 1 tot 2 min
+    "roeren", // blus af en roer
+    "roeren", // schep bouillon erbij, blijf roeren 18 tot 20 min
+    "roeren", // roer de spinazie erdoor, 2 min slinken
+    "snijden", // snijd de kip
+    "rusten", // dek af en laat 2 min rusten
+    "opdienen", // maak af met citroen
+  ]);
+  assert.equal(kiesBeweging("Verwarm de oven voor op 200 graden."), "oven");
+  assert.equal(kiesBeweging("Klop de eieren los."), "kloppen");
+  assert.equal(kiesBeweging("Breng het water aan de kook en kook de pasta 9 min."), "koken");
+  assert.equal(kiesBeweging("Schep op en serveer."), "opdienen");
+  assert.equal(kiesBeweging("Leg alles klaar."), "pan");
+});
+
+test("afmeting van een foto uit de kop (geen reuzenplaatjes)", async () => {
+  const { afmeting } = await import("../../worker/routes/fotos.ts");
+  const png = new Uint8Array(24);
+  png.set([0x89, 0x50, 0x4e, 0x47], 0);
+  png.set([0, 0, 0x06, 0x40, 0, 0, 0x04, 0xb0], 16); // 1600 × 1200
+  assert.deepEqual(afmeting(png, "image/png"), { w: 1600, h: 1200 });
+  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xc0, 0, 17, 8, 0x03, 0x20, 0x04, 0xb0, 3, 0, 0, 0]);
+  assert.deepEqual(afmeting(jpeg, "image/jpeg"), { w: 1200, h: 800 });
+});
