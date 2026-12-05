@@ -1,6 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import type { Ik, Status } from "../shared/api.ts";
-import { ApiFout, haal, stuur, wisKopieen } from "./api.ts";
+import { ApiFout, haal, stuur, wisKopieen, zetKopieEigenaar } from "./api.ts";
 import { TimerRij, useTimers } from "./kookstand/Kookstand.tsx";
 import { controleer, signaal } from "./timers.ts";
 import { Bericht } from "./schermen/Bericht.tsx";
@@ -68,7 +68,7 @@ export function App() {
     }
     try {
       const s = await haal<Status>("/api/status");
-      if (s.ik) return zetStand({ soort: "binnen", ik: s.ik });
+      if (s.ik) return binnen(s.ik);
       zetStand(s.ingericht ? { soort: "inloggen", melding: null } : { soort: "nietIngericht" });
     } catch {
       zetStand({ soort: "offline" });
@@ -95,7 +95,10 @@ export function App() {
     return () => window.removeEventListener("hashchange", opHash);
   }, []);
 
-  const binnen = (ik: Ik) => zetStand({ soort: "binnen", ik });
+  const binnen = (ik: Ik) => {
+    zetKopieEigenaar(ik.id);
+    zetStand({ soort: "binnen", ik });
+  };
   const uitgelogd = () => {
     wisKopieen();
     zetTab("thuis");

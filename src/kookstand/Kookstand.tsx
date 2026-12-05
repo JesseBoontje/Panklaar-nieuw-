@@ -1,8 +1,8 @@
 import { useEffect, useState } from "preact/hooks";
 import type { Recept } from "../../shared/api.ts";
 import { kiesBeweging } from "../../shared/beweging.ts";
-import { scaleIng } from "../../shared/ingredient.ts";
-import { stapTimer, stepIngs } from "../../shared/kookstap.ts";
+import { fmtNum } from "../../shared/ingredient.ts";
+import { schaalStap, stapHoeveelheden, stapTimer } from "../../shared/kookstap.ts";
 import { Beweging } from "../beweging/Beweging.tsx";
 import { Icoon } from "../onderdelen/Icoon.tsx";
 import { luister, resterend, stopTimer, type Timer, timers, zetTimer } from "../timers.ts";
@@ -14,7 +14,12 @@ function useSchermAan(): void {
     let weg = false;
     const vraag = async () => {
       try {
-        if (!weg && document.visibilityState === "visible" && "wakeLock" in navigator) slot = await navigator.wakeLock.request("screen");
+        if (!weg && document.visibilityState === "visible" && "wakeLock" in navigator) {
+          const nieuw = await navigator.wakeLock.request("screen");
+          // Al gesloten terwijl het verzoek liep: meteen weer vrijgeven.
+          if (weg) void nieuw.release().catch(() => undefined);
+          else slot = nieuw;
+        }
       } catch {
         slot = null;
       }
@@ -81,9 +86,8 @@ export function Kookstand({ recept, factor, opSluit }: { recept: Recept; factor:
   useSchermAan();
   const stappen = recept.stappen;
   const stap = stappen[i] ?? "";
-  const ingredienten = recept.ingredienten.map((r) => scaleIng(r, factor));
-  const hier = stepIngs(stap, ingredienten);
-  const timer = stapTimer(stap, ingredienten, stappen.slice(0, i));
+  const hier = stapHoeveelheden(stap, recept.ingredienten, factor);
+  const timer = stapTimer(stap, recept.ingredienten, stappen.slice(0, i));
   const [label, zetLabel] = useState("");
   useEffect(() => zetLabel(timer?.label ?? ""), [i]);
   const alGezet = lopend.some((t) => t.recept === `${recept.id}#${i}`);
@@ -102,11 +106,11 @@ export function Kookstand({ recept, factor, opSluit }: { recept: Recept; factor:
       </header>
       <main class="kook-stap" key={i}>
         <Beweging soort={kiesBeweging(stap)} klasse="groot" />
-        <p class="kook-tekst">{stap}</p>
+        <p class="kook-tekst">{schaalStap(stap, recept.ingredienten, factor)}</p>
         {hier.length > 0 && (
           <ul class="kook-hoeveel" aria-label="Hoeveelheden bij deze stap">
             {hier.map((h) => (
-              <li key={h.text}>{h.text}</li>
+              <li key={h}>{h}</li>
             ))}
           </ul>
         )}
@@ -120,7 +124,7 @@ export function Kookstand({ recept, factor, opSluit }: { recept: Recept; factor:
             </label>
             <button class="knop breed" type="button" onClick={() => zetTimer(label, timer.minuten, `${recept.id}#${i}`)}>
               <Icoon naam="klok" />
-              Zet timer · {timer.minuten} min
+              Zet timer · {fmtNum(timer.minuten)} min
             </button>
           </div>
         )}
@@ -134,7 +138,7 @@ export function Kookstand({ recept, factor, opSluit }: { recept: Recept; factor:
         {volgende && (
           <aside class="kook-straks">
             <span class="zacht">Straks · stap {i + 2}</span>
-            <p>{volgende}</p>
+            <p>{schaalStap(volgende, recept.ingredienten, factor)}</p>
           </aside>
         )}
       </main>

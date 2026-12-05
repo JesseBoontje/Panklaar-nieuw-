@@ -54,6 +54,12 @@ export function wis<T>(pad: string): Promise<T> {
 }
 
 const KOPIE = "panklaar:kopie:";
+let eigenaar = "";
+
+/** Kopieën staan per gebruiker, zodat iemand anders op dit apparaat nooit jouw kopie ziet. */
+export function zetKopieEigenaar(id: string): void {
+  eigenaar = id;
+}
 
 /**
  * Haalt iets op en bewaart een kopie op dit apparaat. Zonder bereik (keuken, kelder) komt de kopie terug,
@@ -63,7 +69,7 @@ export async function haalMetKopie<T>(pad: string): Promise<T> {
   try {
     const data = await haal<T>(pad);
     try {
-      localStorage.setItem(KOPIE + pad, JSON.stringify(data));
+      if (eigenaar) localStorage.setItem(`${KOPIE}${eigenaar}:${pad}`, JSON.stringify(data));
     } catch {
       // opslag vol: dan alleen online
     }
@@ -72,7 +78,7 @@ export async function haalMetKopie<T>(pad: string): Promise<T> {
     if (err instanceof ApiFout && err.status === 0) {
       const kopie = (() => {
         try {
-          return localStorage.getItem(KOPIE + pad);
+          return eigenaar ? localStorage.getItem(`${KOPIE}${eigenaar}:${pad}`) : null;
         } catch {
           return null;
         }

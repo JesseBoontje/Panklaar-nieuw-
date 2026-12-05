@@ -1,6 +1,6 @@
 // Welke ingrediënten bij een kookstap horen, en het label van een timer ("ui en knoflook").
 // Overgenomen uit de oude Panklaar (app.js v42), zonder de werking te veranderen.
-import { parseIng } from "./ingredient.ts";
+import { fmtNum, parseIng, UNITS } from "./ingredient.ts";
 
 export interface StapIngredient {
   /** De hele regel uit de ingrediëntenlijst. */
@@ -125,18 +125,58 @@ export function timerLabel(txt: string, list: readonly string[], at?: number, pr
 }
 
 export interface StapTimer {
+  /** Mag een kommagetal zijn ("1,5 min"). */
   minuten: number;
   label: string;
 }
 
 /**
- * De timer die bij een stap hoort, zoals de oude app hem voorstelde: het eerste getal direct vóór "min"
- * ("bak 6 tot 8 min" → 8 min), met het label uit timerLabel. Null als de stap geen minuten noemt.
+ * De timer die bij een stap hoort: het getal direct vóór "min" of "uur" ("bak 6 tot 8 min" → 8 min, zoals de oude app;
+ * "1,5 min" → 1,5 min; "1 uur" → 60 min), met het label uit timerLabel. Null als de stap geen tijd noemt.
  */
 export function stapTimer(stap: string, ingredienten: readonly string[], vorigeStappen: readonly string[] = []): StapTimer | null {
-  const m = /(\d+)\s*(min|minuten|minuut)\b/i.exec(String(stap));
-  if (!m?.[1]) return null;
-  const minuten = parseInt(m[1], 10);
-  if (!minuten || minuten > 600) return null;
+  const m = /(\d+(?:[.,]\d+)?)\s*(min|minuten|minuut|uur)\b/i.exec(String(stap));
+  if (!m?.[1] || !m[2]) return null;
+  const getal = parseFloat(m[1].replace(",", "."));
+  const minuten = m[2].toLowerCase() === "uur" ? getal * 60 : getal;
+  if (!(minuten > 0) || minuten > 600) return null;
   return { minuten, label: timerLabel(stap, ingredienten, m.index, vorigeStappen) };
+}
+
+const HOEVEELHEID_EENHEDEN = UNITS.filter((u) => !["stuk", "stuks"].includes(u));
+const GETAL = "(\\d+(?:[.,]\\d+)?(?:\\s*\\/\\s*\\d+)?)";
+
+function schaalGetal(tekst: string, factor: number): string {
+  const [a, b] = tekst.split("/").map((x) => parseFloat(x.trim().replace(",", ".")));
+  const v = b ? (a ?? 0) / b : (a ?? 0);
+  return fmtNum(v * factor);
+}
+
+/** Hoeveelheden in de staptekst zelf omrekenen ("200 g", "1 el", "1 ui"), niet de minuten of graden. */
+export function schaalStap(stap: string, ingredienten: readonly string[], factor: number): string {
+  if (!factor || factor === 1) return stap;
+  const namen = ingredienten
+    .map((r) => parseIng(r).name.replace(/\(.*?\)/g, " ").trim().split(/\s+/)[0]?.toLowerCase() ?? "")
+    .filter((w) => w.length >= 2);
+  const woorden = [...HOEVEELHEID_EENHEDEN, ...namen].map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  if (!woorden.length) return stap;
+  const patroon = new RegExp(`${GETAL}(\\s*)(${woorden.join("|")})(?=[^a-zà-öø-ÿ]|$)`, "gi");
+  return stap.replace(patroon, (_m, getal: string, spatie: string, woord: string) => `${schaalGetal(getal, factor)}${spatie}${woord}`);
+}
+
+/**
+ * Wat er bij deze stap aan hoeveelheden hoort. Noemt de stap zelf een hoeveelheid ("in 1 el olijfolie"), dan die
+ * (omgerekend); anders de regel uit de ingrediëntenlijst (omgerekend).
+ */
+export function stapHoeveelheden(stap: string, ingredienten: readonly string[], factor: number): string[] {
+  return stepIngs(stap, ingredienten).map((h) => {
+    const p = parseIng(h.text);
+    const naam = p.name.replace(/\(.*?\)/g, " ").trim().split(/\s+/)[0] ?? "";
+    const eenheid = p.unit ? `(?:${p.unit.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\.?\\s+)?` : "";
+    const hier = naam ? new RegExp(`${GETAL}\\s*${eenheid}(?:\\w+\\s+){0,2}${naam.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i").exec(stap) : null;
+    if (hier?.[1] && p.qty != null) return `${schaalGetal(hier[1], factor)}${p.unit ? ` ${p.unit}` : ""} ${p.name}`.trim();
+    const regel = String(h.text);
+    if (!factor || factor === 1) return regel;
+    return regel.replace(/^\s*(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?/, (m) => schaalGetal(m.trim(), factor));
+  });
 }
