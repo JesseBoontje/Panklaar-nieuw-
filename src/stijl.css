@@ -231,4 +231,4 @@ label.knop { cursor: pointer; }
   .beweging .spat { opacity: 0; }
 }
 .stappen li .stap-tekst { flex: 1; min-width: 0; }
-.stappen li .beweging { width: 72px; height: 60px; margin-left: auto; }
+.stappen li .beweging { width: 96px; height: 80px; margin-left: auto; }

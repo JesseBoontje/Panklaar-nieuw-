@@ -124,3 +124,13 @@ test("bewegend plaatje per stap van de spinazierisotto", async () => {
   assert.equal(kiesBeweging("Schep op en serveer."), "opdienen");
   assert.equal(kiesBeweging("Leg alles klaar."), "pan");
 });
+
+test("afmeting van een foto uit de kop (geen reuzenplaatjes)", async () => {
+  const { afmeting } = await import("../../worker/routes/fotos.ts");
+  const png = new Uint8Array(24);
+  png.set([0x89, 0x50, 0x4e, 0x47], 0);
+  png.set([0, 0, 0x06, 0x40, 0, 0, 0x04, 0xb0], 16); // 1600 × 1200
+  assert.deepEqual(afmeting(png, "image/png"), { w: 1600, h: 1200 });
+  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xc0, 0, 17, 8, 0x03, 0x20, 0x04, 0xb0, 3, 0, 0, 0]);
+  assert.deepEqual(afmeting(jpeg, "image/jpeg"), { w: 1200, h: 800 });
+});

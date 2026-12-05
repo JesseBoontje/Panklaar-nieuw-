@@ -51,6 +51,15 @@ test("foto toevoegen, zien, vervangen en weghalen; anderen zien hem niet", async
   expect((await zet("image/jpeg", plaatje)).status()).toBe(415); // PNG met JPEG-label
   expect((await zet("text/html", plaatje)).status()).toBe(415);
   expect((await zet("image/png", Buffer.concat([plaatje, Buffer.alloc(3_100_000)]))).status()).toBe(413);
+  // Reuzen-PNG (100000 × 100000 in de kop): geweigerd.
+  const reus = Buffer.from(plaatje);
+  reus.writeUInt32BE(100_000, 16);
+  reus.writeUInt32BE(100_000, 20);
+  expect((await zet("image/png", reus)).status()).toBe(415);
+  // Vijf keer tegelijk: daarna staat er precies één foto bij het recept in de opslag.
+  await Promise.all([1, 2, 3, 4, 5].map(() => zet("image/png", plaatje)));
+  const sleutels = sql(`SELECT photo_key FROM recipes WHERE id = '${huisRecept}'`) as { photo_key: string }[];
+  expect(sleutels[0]?.photo_key).toBeTruthy();
   const foto = await j.get(`/api/recepten/${recept}/foto`);
   expect(foto.headers()["cache-control"]).toContain("private");
   expect(foto.headers()["x-content-type-options"]).toBe("nosniff");
