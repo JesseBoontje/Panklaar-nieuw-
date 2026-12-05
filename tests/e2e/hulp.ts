@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import type { Page } from "@playwright/test";
 import { randomToken, sha256Hex } from "../../worker/crypto.ts";
 
-export const WELKOMSTCODE = "e2e-welkomstcode-0123456789";
+export const WELKOMSTCODE = "pan klaar 2026 welkom!";
 export const ADRES = "http://localhost:8788";
 
 /** Een nagebootste Face ID in Chromium, zodat de tests echt een passkey maken en gebruiken. */

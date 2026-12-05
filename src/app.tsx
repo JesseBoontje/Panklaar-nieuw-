@@ -23,10 +23,19 @@ type Stand =
 
 /** Leest een code uit het adres (#welkom=…, #uitnodiging=…, #koppel=…) en haalt hem daarna weg. */
 function codeUitAdres(): { soort: "welkom" | "uitnodiging" | "koppel"; code: string } | null {
-  const m = /^#(welkom|uitnodiging|koppel)=([A-Za-z0-9_-]{8,200})$/.exec(location.hash);
+  // De welkomstcode kiest Jesse zelf: spaties en andere tekens mogen, dus alles na het =-teken telt.
+  const m = /^#(welkom|uitnodiging|koppel)=(.+)$/i.exec(location.hash);
   if (!m?.[1] || !m[2]) return null;
+  let code = m[2];
+  try {
+    code = decodeURIComponent(code);
+  } catch {
+    // Geen geldige %-codering: gebruik de tekst zoals hij is.
+  }
+  code = code.trim();
   history.replaceState(null, "", location.pathname + location.search);
-  return { soort: m[1] as "welkom" | "uitnodiging" | "koppel", code: m[2] };
+  if (code.length < 1 || code.length > 200) return null;
+  return { soort: m[1].toLowerCase() as "welkom" | "uitnodiging" | "koppel", code };
 }
 
 export function App() {
@@ -57,6 +66,12 @@ export function App() {
 
   useEffect(() => {
     void begin();
+    // Een link in een tabblad dat al open is (alleen het #-deel verandert): opnieuw beginnen.
+    const opHash = () => {
+      if (location.hash) void begin();
+    };
+    window.addEventListener("hashchange", opHash);
+    return () => window.removeEventListener("hashchange", opHash);
   }, []);
 
   const binnen = (ik: Ik) => zetStand({ soort: "binnen", ik });

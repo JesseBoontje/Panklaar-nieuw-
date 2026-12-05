@@ -1,6 +1,6 @@
 # Overdrachtsbon
 
-Laatst bijgewerkt: 19 november 2026 (B1c bezig, 4 dec), door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
+Laatst bijgewerkt: 5 december 2026 (B1 live), door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
 
 ## Waar Jesse om vroeg (zijn woorden)
 "Bouw eerst een werktekening. Bouw daarna op een efficiënte manier Panklaar stap voor stap."
@@ -21,6 +21,12 @@ Laatst bijgewerkt: 19 november 2026 (B1c bezig, 4 dec), door de Panklaar-archite
 - Sinds 20 nov is de oude Panklaar verhuisd naar Worker `panklaar` in account 1aaa91af, op panklaar.djez.app (oude repo, commit "Verhuis Panklaar ... (#7)"). Dat is dezelfde Worker die de nieuwe moet worden.
 - Jesse (4 dec): "die kan je overschrijven". Maar de recepten van de oude app staan alleen op de telefoon (localStorage van panklaar.djez.app). Na overschrijven kan niets ze meer lezen, behalve via een back-upbestand.
 - Afspraak/advies: Workers Builds van de Worker `panklaar` omzetten van de oude repo naar Panklaar-nieuw-. Proeflinks testen. Pull request #2 pas naar main als Jesse eerst een back-upbestand uit de oude app heeft bewaard (en liefst pas na B2, waarin het overzetten zit).
+
+## B1 is live (5 dec)
+- Workers Builds hangt aan Panklaar-nieuw- (Worker `panklaar`, branch main = productie, andere branches = proeflink). Eerste bouw via pull request #3. panklaar.djez.app geeft de nieuwe app: /api/status antwoordt, veiligheidsheaders aan, verkeerde welkomstcode geweigerd, zonder inlog geen toegang (gecontroleerd met curl en een browser op 390 px).
+- SETUP_TOKEN staat als geheim (Jesse koos de code zelf; staat nergens in repo of chat).
+- Nog door Jesse te testen op zijn iPhone: welkomstlink + Face ID, uitnodigen vriendin, mailcode (Email Routing op djez.app).
+- De oude Panklaar is overschreven (keuze Jesse). Zijn recepten staan alleen nog op zijn telefoon; voor B2 moet hij een back-upbestand hebben. Kon hij dat niet meer maken, dan staat de oude code nog in JesseBoontje/Panklaar.
 
 ## Live zetten (4 dec, Jesse: "Zet meteen live ik hoef geen test versie")
 - Productiedatabase `panklaar`: migratie 0001 toegepast via de Cloudflare-tool (wrangler-proxysleutel werkt niet meer), en in d1_migrations vastgelegd.
@@ -43,6 +49,8 @@ Laatst bijgewerkt: 19 november 2026 (B1c bezig, 4 dec), door de Panklaar-archite
 B1c na ja van Jesse (Jesse koppelt Workers Builds, migratie 0001 op `panklaar-preview`, pull request, keurmeester, testlink + proef-koppellink).
 
 ## Valkuilen
+- Sinds de route panklaar.djez.app in wrangler.jsonc staat, geeft `wrangler dev` dat adres als host; lokaal testen daarom met `--local-upstream localhost:<poort>` (staat in scripts/e2e-server.ts en npm start).
+- Welkomstlink: de app accepteert nu elke code (ook spaties, %-gecodeerd) en leest een link ook in een tabblad dat al open was (5 dec, na schermafbeelding van Jesse met "Nog niet ingericht").
 - Voor Jesse's stap "Cloudflare koppelen" (B1c) ligt al een werkbon van een eerdere sessie: https://claude.ai/artifact/9134piBLqZ3TzXqGmv5CUP (gemeld door de Frits-regie, 19 nov). Eerst lezen en controleren of hij nog klopt (Worker-naam `panklaar`, branch `stap/b1-inloggen`).
 - Oude timerlabels zijn soms vreemd (stap 2 risotto: "olijfolie" i.p.v. "kip"). Bewust gelijk gehouden; verbeteren mag in B3 met Jesse's akkoord (zie ideeen.md).
 - e2e: een `__Host-`-koekje kan Playwright niet zetten op http://localhost; stuur het als Cookie-kop in een request-context.
