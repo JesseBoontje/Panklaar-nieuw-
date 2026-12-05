@@ -1,6 +1,8 @@
 import { useEffect, useState } from "preact/hooks";
 import type { Ik, Status } from "../shared/api.ts";
-import { ApiFout, haal, stuur } from "./api.ts";
+import { ApiFout, haal, stuur, wisKopieen, zetKopieEigenaar } from "./api.ts";
+import { TimerRij, useTimers } from "./kookstand/Kookstand.tsx";
+import { controleer, signaal } from "./timers.ts";
 import { Bericht } from "./schermen/Bericht.tsx";
 import { Gekoppeld } from "./schermen/Gekoppeld.tsx";
 import { Inloggen } from "./schermen/Inloggen.tsx";
@@ -66,12 +68,22 @@ export function App() {
     }
     try {
       const s = await haal<Status>("/api/status");
-      if (s.ik) return zetStand({ soort: "binnen", ik: s.ik });
+      if (s.ik) return binnen(s.ik);
       zetStand(s.ingericht ? { soort: "inloggen", melding: null } : { soort: "nietIngericht" });
     } catch {
       zetStand({ soort: "offline" });
     }
   }
+
+  // Timers bewaken, ook als de kookstand dicht is: bij nul een signaal.
+  const lopend = useTimers();
+  useEffect(() => {
+    const klok = setInterval(() => {
+      if (controleer().length) signaal();
+    }, 1000);
+    return () => clearInterval(klok);
+  }, []);
+  const afgegaan = lopend.filter((t) => t.afgegaan);
 
   useEffect(() => {
     void begin();
@@ -83,8 +95,12 @@ export function App() {
     return () => window.removeEventListener("hashchange", opHash);
   }, []);
 
-  const binnen = (ik: Ik) => zetStand({ soort: "binnen", ik });
+  const binnen = (ik: Ik) => {
+    zetKopieEigenaar(ik.id);
+    zetStand({ soort: "binnen", ik });
+  };
   const uitgelogd = () => {
+    wisKopieen();
     zetTab("thuis");
     zetStand({ soort: "inloggen", melding: null });
   };
@@ -127,6 +143,13 @@ export function App() {
           {tab === "thuis" && <Thuis ik={stand.ik} naarRecepten={naarRecepten} />}
           {tab === "recepten" && <Recepten key={receptSleutel} begin={receptBegin} opUitgelogd={uitgelogd} />}
           {tab === "jij" && <Jij ik={stand.ik} opGewijzigd={binnen} opUitgelogd={uitgelogd} />}
+          {afgegaan.length > 0 && (
+            <ul class="timers timer-melding" role="alert">
+              {afgegaan.map((t) => (
+                <TimerRij key={t.id} t={t} />
+              ))}
+            </ul>
+          )}
           <Navigatie tab={tab} kies={(t) => (t === "recepten" ? naarRecepten({ soort: "lijst" }) : zetTab(t))} />
         </div>
       );

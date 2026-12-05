@@ -134,3 +134,28 @@ test("afmeting van een foto uit de kop (geen reuzenplaatjes)", async () => {
   const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xc0, 0, 17, 8, 0x03, 0x20, 0x04, 0xb0, 3, 0, 0, 0]);
   assert.deepEqual(afmeting(jpeg, "image/jpeg"), { w: 1200, h: 800 });
 });
+
+test("timer per stap van de risotto (zoals de oude app)", async () => {
+  const { stapTimer } = await import("../../shared/kookstap.ts");
+  const t = (i: number) => stapTimer(risotto.steps[i] ?? "", risotto.ingredients, risotto.steps.slice(0, i));
+  assert.equal(t(0), null); // verwarmen, geen minuten
+  assert.deepEqual(t(1), { minuten: 8, label: "olijfolie" }); // "6 tot 8 min": het getal vlak voor min
+  assert.deepEqual(t(2), { minuten: 3, label: "olijfolie" });
+  assert.deepEqual(t(5), { minuten: 20, label: "kippenbouillon" });
+  assert.deepEqual(t(8), { minuten: 2, label: "rusten" });
+});
+
+test("kookstand: hoeveelheden van de stap zelf, staptekst omgerekend, timers met komma en uur (risotto naar 5 porties)", async () => {
+  const { schaalStap, stapHoeveelheden, stapTimer } = await import("../../shared/kookstap.ts");
+  const f = 5 / 2;
+  const stap3 = risotto.steps[2] ?? ""; // "Snipper 1 ui, hak 2 tenen knoflook fijn en fruit ze in dezelfde pan met 1 el olijfolie 3 min glazig..."
+  assert.deepEqual(stapHoeveelheden(stap3, risotto.ingredients, f), ["2,5 ui", "5 tenen knoflook", "2,5 el olijfolie"]); // 1×2,5 · 2×2,5 · 1×2,5 (niet de 2 el van het hele recept)
+  assert.equal(
+    schaalStap(stap3, risotto.ingredients, f),
+    "Snipper 2,5 ui, hak 5 tenen knoflook fijn en fruit ze in dezelfde pan met 2,5 el olijfolie 3 min glazig, zonder te laten kleuren.",
+  ); // de 3 min blijft 3 min
+  assert.equal(schaalStap("Verwarm de oven op 200 graden en bak 20 min.", [], 2), "Verwarm de oven op 200 graden en bak 20 min.");
+  assert.deepEqual(stapTimer("Bak 1,5 min.", []), { minuten: 1.5, label: "timer" });
+  assert.equal(stapTimer("Laat 1 uur trekken.", [])?.minuten, 60);
+  assert.equal(stapTimer("Kook 0 min.", []), null);
+});

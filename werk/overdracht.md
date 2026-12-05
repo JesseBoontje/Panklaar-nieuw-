@@ -60,8 +60,12 @@ Laatst bijgewerkt: 5 december 2026 (B2b gebouwd), door de Panklaar-architect (se
 - Bewegende plaatjes: shared/beweging.ts kiest op het werkwoord, src/beweging/Beweging.tsx tekent (uit docs/ontwerp-panklaar.html). Per stap in het recept. Stil bij Minder beweging.
 - Keurmeester foto's: goed; gerepareerd: losse foto's bij gelijktijdig opslaan, reuzenplaatjes (>4096 px) geweigerd. Open: gewiste recepten houden hun foto (nodig voor Terug); opruimtaak later.
 
+## B3a (5 dec)
+- Kookstand (src/kookstand/), timers op het apparaat (src/timers.ts, signaal + trillen, melding bovenin), scherm aan (wake lock), recepten zonder bereik via kopie per gebruiker (haalMetKopie).
+- Keurmeester: gerepareerd: hoeveelheid van de stap zelf ("1 el olijfolie" i.p.v. recepttotaal), staptekst rekent mee met porties, timers met komma en uur, wake lock-race, kopie per gebruiker. Bekend, niet veranderd: timerlabel soms vreemd (oude app), "(300 g)" tussen haakjes schaalt niet mee, app die zonder bereik opstart toont 'Geen verbinding' (kopie pas na inloggen).
+
 ## Eerstvolgende stap
-B3 kookstand en timers. Oude tekst B2b: foto's bij recepten (R2 `panklaar-fotos` aanmaken, upload met soort/grootte-controle, HEIC→JPEG in de app) en de bewegende plaatjes (zie 02-schermen-en-beweging.md). Groot; mogelijk met 2 aannemers (src/beweging/ en worker/routes/fotos.ts). Daarna B3 kookstand.
+B3b: timers die afgaan als de telefoon op slot is (Durable Object + web-push; VAPID-sleutels als geheim door Jesse). Daarna B4. Oude tekst B2b: foto's bij recepten (R2 `panklaar-fotos` aanmaken, upload met soort/grootte-controle, HEIC→JPEG in de app) en de bewegende plaatjes (zie 02-schermen-en-beweging.md). Groot; mogelijk met 2 aannemers (src/beweging/ en worker/routes/fotos.ts). Daarna B3 kookstand.
 
 Ouder:
 B1c na ja van Jesse (Jesse koppelt Workers Builds, migratie 0001 op `panklaar-preview`, pull request, keurmeester, testlink + proef-koppellink).

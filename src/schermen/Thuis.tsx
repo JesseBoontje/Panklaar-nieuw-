@@ -1,6 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import type { Ik, ReceptKaart } from "../../shared/api.ts";
-import { haal } from "../api.ts";
+import { haalMetKopie } from "../api.ts";
 import { moetNaarBeginscherm } from "../apparaat.ts";
 import { Icoon } from "../onderdelen/Icoon.tsx";
 import { Pannetje } from "../onderdelen/Pannetje.tsx";
@@ -17,7 +17,7 @@ export function groet(uur: number): string {
 export function Thuis({ ik, naarRecepten }: { ik: Ik; naarRecepten: (b: ReceptBegin) => void }) {
   const [recent, zetRecent] = useState<ReceptKaart[] | null>(null);
   useEffect(() => {
-    haal<{ recepten: ReceptKaart[] }>("/api/recepten")
+    haalMetKopie<{ recepten: ReceptKaart[] }>("/api/recepten")
       .then((d) => zetRecent([...d.recepten].sort((a, b) => b.bijgewerkt - a.bijgewerkt).slice(0, 3)))
       .catch(() => zetRecent([]));
   }, []);

@@ -3,7 +3,8 @@ import { type Recept, type ReceptInvoer, type ReceptKaart, SOORTEN, type Soort }
 import { kiesBeweging } from "../../shared/beweging.ts";
 import { scaleIng } from "../../shared/ingredient.ts";
 import { Beweging } from "../beweging/Beweging.tsx";
-import { ApiFout, haal, stuur, wis, zet } from "../api.ts";
+import { ApiFout, haalMetKopie, stuur, wis, zet } from "../api.ts";
+import { Kookstand } from "../kookstand/Kookstand.tsx";
 import { Foutje } from "../onderdelen/Foutje.tsx";
 import { Icoon } from "../onderdelen/Icoon.tsx";
 import { fotoAdres, stuurFoto } from "../foto.ts";
@@ -31,7 +32,7 @@ export function Recepten({ opUitgelogd, begin }: { opUitgelogd: () => void; begi
 
   async function laad() {
     try {
-      zetKaarten((await haal<{ recepten: ReceptKaart[] }>("/api/recepten")).recepten);
+      zetKaarten((await haalMetKopie<{ recepten: ReceptKaart[] }>("/api/recepten")).recepten);
     } catch (err) {
       opFout(err);
     }
@@ -195,6 +196,7 @@ function ReceptBekijken({
   const [fout, zetFout] = useState<string | null>(null);
   const [vraagWis, zetVraagWis] = useState(false);
   const [fotoBezig, zetFotoBezig] = useState(false);
+  const [koken, zetKoken] = useState(false);
 
   async function kiesFoto(e: Event) {
     const invoer = e.currentTarget as HTMLInputElement;
@@ -223,7 +225,7 @@ function ReceptBekijken({
   }
 
   useEffect(() => {
-    haal<{ recept: Recept }>(`/api/recepten/${id}`)
+    haalMetKopie<{ recept: Recept }>(`/api/recepten/${id}`)
       .then(({ recept: r }) => {
         zetRecept(r);
         zetPorties(r.porties);
@@ -286,6 +288,13 @@ function ReceptBekijken({
         </ul>
       </section>
 
+      {recept.stappen.length > 0 && (
+        <button class="knop groot" type="button" onClick={() => zetKoken(true)}>
+          <Icoon naam="klok" />
+          Koken
+        </button>
+      )}
+      {koken && <Kookstand recept={recept} factor={factor} opSluit={() => zetKoken(false)} />}
       {recept.stappen.length > 0 && <h2 class="kopje">Bereiding</h2>}
       <ol class="stappen">
         {recept.stappen.map((t, i) => (

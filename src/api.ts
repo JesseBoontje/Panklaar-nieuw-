@@ -52,3 +52,47 @@ export function zet<T>(pad: string, body: unknown = {}): Promise<T> {
 export function wis<T>(pad: string): Promise<T> {
   return verzoek<T>(pad, { method: "DELETE" });
 }
+
+const KOPIE = "panklaar:kopie:";
+let eigenaar = "";
+
+/** Kopieën staan per gebruiker, zodat iemand anders op dit apparaat nooit jouw kopie ziet. */
+export function zetKopieEigenaar(id: string): void {
+  eigenaar = id;
+}
+
+/**
+ * Haalt iets op en bewaart een kopie op dit apparaat. Zonder bereik (keuken, kelder) komt de kopie terug,
+ * zodat recepten en de kookstand blijven werken. Uitloggen wist de kopieën.
+ */
+export async function haalMetKopie<T>(pad: string): Promise<T> {
+  try {
+    const data = await haal<T>(pad);
+    try {
+      if (eigenaar) localStorage.setItem(`${KOPIE}${eigenaar}:${pad}`, JSON.stringify(data));
+    } catch {
+      // opslag vol: dan alleen online
+    }
+    return data;
+  } catch (err) {
+    if (err instanceof ApiFout && err.status === 0) {
+      const kopie = (() => {
+        try {
+          return eigenaar ? localStorage.getItem(`${KOPIE}${eigenaar}:${pad}`) : null;
+        } catch {
+          return null;
+        }
+      })();
+      if (kopie) return JSON.parse(kopie) as T;
+    }
+    throw err;
+  }
+}
+
+export function wisKopieen(): void {
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith(KOPIE) || k === "panklaar:timers") localStorage.removeItem(k);
+  } catch {
+    // niets te wissen
+  }
+}
