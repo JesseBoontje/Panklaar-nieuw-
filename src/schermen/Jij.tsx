@@ -5,6 +5,7 @@ import { Foutje } from "../onderdelen/Foutje.tsx";
 import { Icoon } from "../onderdelen/Icoon.tsx";
 import { Leden } from "../onderdelen/Leden.tsx";
 import { MailCode } from "../onderdelen/MailCode.tsx";
+import { Gezin } from "./Gezin.tsx";
 import { meldingenAan, type MeldingStand, meldingStand } from "../meldingen.ts";
 
 declare const __VERSIE__: string;
@@ -129,6 +130,9 @@ export function Jij({ ik, opGewijzigd, opUitgelogd }: { ik: Ik; opGewijzigd: (ik
           />
         )}
       </section>
+
+      <h2 class="kopje">Wie eet mee</h2>
+      <Gezin opUitgelogd={opUitgelogd} />
 
       <h2 class="kopje">Inloggen</h2>
       <section class="sketch card">

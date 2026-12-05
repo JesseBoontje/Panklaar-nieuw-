@@ -3,7 +3,9 @@ import type { Recept } from "../../shared/api.ts";
 import { kiesBeweging } from "../../shared/beweging.ts";
 import { fmtNum } from "../../shared/ingredient.ts";
 import { schaalStap, stapHoeveelheden, stapTimer } from "../../shared/kookstap.ts";
+import { type Gezinslid, waarschuwingen } from "../../shared/gezin.ts";
 import { Beweging } from "../beweging/Beweging.tsx";
+import { Waarschuwingen } from "../schermen/Gezin.tsx";
 import { Icoon } from "../onderdelen/Icoon.tsx";
 import { luister, resterend, stopTimer, type Timer, timers, zetTimer } from "../timers.ts";
 
@@ -80,7 +82,7 @@ export function TimerRij({ t }: { t: Timer }) {
 }
 
 /** De kookstand: één stap groot, met plaatje, hoeveelheden, timer en een kijkje naar de volgende stap. */
-export function Kookstand({ recept, factor, opSluit }: { recept: Recept; factor: number; opSluit: () => void }) {
+export function Kookstand({ recept, factor, gezin = [], opSluit }: { recept: Recept; factor: number; gezin?: Gezinslid[]; opSluit: () => void }) {
   const [i, zetI] = useState(0);
   const lopend = useTimers();
   useSchermAan();
@@ -117,6 +119,7 @@ export function Kookstand({ recept, factor, opSluit }: { recept: Recept; factor:
             ))}
           </ul>
         )}
+        <Waarschuwingen lijst={waarschuwingen(recept, gezin).filter((w) => w.stap === i || (i === 0 && w.stap === -1))} />
         {timer && !alGezet && (
           <div class="kook-timer">
             <label class="veld">

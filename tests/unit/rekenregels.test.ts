@@ -255,3 +255,37 @@ test("recept inladen: alleen gewone openbare https-adressen", async () => {
     assert.equal(veiligAdres(slecht), null, slecht);
   }
 });
+
+test("gezin: waarschuwingen bij de risotto (allergie en zwangerschap), geen vals alarm", async () => {
+  const { waarschuwingen } = await import("../../shared/gezin.ts");
+  const lid = (naam: string, situaties: string[], allergenen: string[] = [], eigenAllergie = "", eetMee = true) => ({
+    id: naam,
+    naam,
+    situaties,
+    allergenen,
+    eigenAllergie,
+    eetMee,
+    notitie: "",
+  });
+  const r = { ingredienten: risotto.ingredients, stappen: risotto.steps };
+  const w = waarschuwingen(r, [lid("Zoë", ["pregnant"]), lid("Jesse", [], ["melk"]), lid("Leah", ["toddler_1_3"], [], "", false)]);
+  const ids = w.map((x) => x.id);
+  assert.ok(ids.includes("allergie:melk:Jesse")); // Parmezaanse kaas, roomboter
+  assert.ok(ids.includes("alcohol")); // witte wijn
+  assert.deepEqual(w.find((x) => x.id === "alcohol")?.wie, ["Zoë"]); // Leah eet niet mee
+  assert.equal(w.find((x) => x.id === "alcohol")?.stap, 4); // "Blus af met 100 ml witte wijn"
+  assert.ok(!ids.includes("zout")); // alleen voor baby en peuter, en die eet niet mee
+  // "ei" alleen als heel woord: "eind" of "eigen" geven geen ei-allergie.
+  const pasta = { ingredienten: ["300 g pasta", "2 eieren"], stappen: ["Kook tot het eind van de tijd in eigen bouillon."] };
+  assert.equal(waarschuwingen({ ingredienten: ["300 g pasta"], stappen: pasta.stappen }, [lid("A", [], ["ei"])]).length, 0);
+  assert.equal(waarschuwingen(pasta, [lid("A", [], ["ei"])]).length, 1);
+  // Samenstellingen en "eier-" worden ook gevonden (keuring).
+  const vind = (regel: string, allergeen: string) => waarschuwingen({ ingredienten: [regel], stappen: [] }, [lid("C", [], [allergeen])]).length;
+  for (const [regel, a] of [["eiersalade", "ei"], ["2 eierkoeken", "ei"], ["1 el mayo", "ei"], ["100 g geitenkaas", "melk"], ["boerenkaas", "melk"], ["2 el pesto", "melk"], ["300 g volkorenpasta", "gluten"], ["zelfrijzend bakmeel", "gluten"], ["1 tl worcestersaus", "vis"], ["Gruyère", "melk"]]) {
+    assert.equal(vind(regel, a), 1, regel);
+  }
+  assert.equal(vind("1 el mayonaise", "ei"), 1);
+  // Eigen allergie in gewone tekst.
+  assert.equal(waarschuwingen({ ingredienten: ["2 kiwi's"], stappen: [] }, [lid("B", [], [], "kiwi, aardbei")]).length, 1);
+  assert.equal(waarschuwingen(r, []).length, 0);
+});
