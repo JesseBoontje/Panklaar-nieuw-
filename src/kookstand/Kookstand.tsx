@@ -119,7 +119,7 @@ export function Kookstand({ recept, factor, gezin = [], opSluit }: { recept: Rec
             ))}
           </ul>
         )}
-        <Waarschuwingen lijst={waarschuwingen(recept, gezin).filter((w) => w.stap === i)} />
+        <Waarschuwingen lijst={waarschuwingen(recept, gezin).filter((w) => w.stap === i || (i === 0 && w.stap === -1))} />
         {timer && !alGezet && (
           <div class="kook-timer">
             <label class="veld">

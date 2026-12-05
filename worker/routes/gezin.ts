@@ -119,7 +119,10 @@ async function bewerk(ctx: Ctx): Promise<Response> {
 async function wis(ctx: Ctx): Promise<Response> {
   const auth = await requireUser(ctx.env, ctx.request);
   await rem(ctx.env, ctx.request, "schrijven");
-  const uit = await ctx.env.DB.prepare("UPDATE members SET deleted_at = ? WHERE id = ? AND household_id = ? AND deleted_at IS NULL")
+  // Weghalen wist ook de gevoelige gegevens (situaties, allergieën), niet alleen een vinkje.
+  const uit = await ctx.env.DB.prepare(
+    "UPDATE members SET deleted_at = ?, name = '', stages = '[]', allergies = '[]', allergy_text = '', note = '' WHERE id = ? AND household_id = ? AND deleted_at IS NULL",
+  )
     .bind(Date.now(), ctx.id ?? "", auth.wie.huis)
     .run();
   if (!uit.meta.changes) throw nietGevonden();

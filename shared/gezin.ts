@@ -14,15 +14,16 @@ export const SITUATIES: readonly { id: string; label: string }[] = [
   {id:'none',          label:'Geen bijzonderheden'}
 ];
 
-/** De veertien wettelijke allergenen, met de woorden waaraan je ze in een recept herkent. */
+/** De veertien wettelijke allergenen, met de woorden waaraan je ze in een recept herkent.
+ * Aangevuld t.o.v. de oude app (keuring 5 dec): samenstellingen op -kaas, -pasta, -brood, eier-, mayo, pesto, worcestersaus. */
 export const ALLERGENEN: readonly { id: string; label: string; pat: string }[] = [
-  {id:'gluten',  label:'Gluten',    pat:'tarwe|bloem|brood|broodkruim|paneermeel|pasta|spaghetti|penne|macaroni|lasagne|couscous|bulgur|griesmeel|spelt|gerst|rogge|panko|wrap|tortilla|croutons|bier|seitan'},
-  {id:'melk',    label:'Melk',      pat:'melk|kaas|boter|roomboter|room|slagroom|yoghurt|kwark|mascarpone|mozzarella|parmezaan|parmezaanse|feta|crème fraîche|creme fraiche|karnemelk|ricotta'},
-  {id:'ei',      label:'Ei',        pat:'ei|eieren|eigeel|eiwit|eidooier|mayonaise|meringue'},
+  {id:'gluten',  label:'Gluten',    pat:'\\p{L}*pasta|\\p{L}*brood|bakmeel|zelfrijzend|volkoren|tarwe|bloem|brood|broodkruim|paneermeel|pasta|spaghetti|penne|macaroni|lasagne|couscous|bulgur|griesmeel|spelt|gerst|rogge|panko|wrap|tortilla|croutons|bier|seitan'},
+  {id:'melk',    label:'Melk',      pat:'\\p{L}*kaas|gruy[eè]re|pesto|melk|kaas|boter|roomboter|room|slagroom|yoghurt|kwark|mascarpone|mozzarella|parmezaan|parmezaanse|feta|crème fraîche|creme fraiche|karnemelk|ricotta'},
+  {id:'ei',      label:'Ei',        pat:'ei|eier|eieren|mayo|eigeel|eiwit|eidooier|mayonaise|meringue'},
   {id:'pinda',   label:'Pinda',     pat:'pinda|pindas|pindakaas|pindaolie|satésaus|satesaus'},
   {id:'noten',   label:'Noten',     pat:'noot|noten|walnoot|walnoten|amandel|amandelen|hazelnoot|hazelnoten|cashew|cashewnoten|pecan|pistache|macadamia|paranoot|marsepein|notenmix'},
   {id:'soja',    label:'Soja',      pat:'soja|sojasaus|sojamelk|ketjap|tofu|tempeh|edamame|miso'},
-  {id:'vis',     label:'Vis',       pat:'vis|zalm|tonijn|kabeljauw|forel|haring|makreel|ansjovis|vissaus|surimi|koolvis|pangasius'},
+  {id:'vis',     label:'Vis',       pat:'worcester\\p{L}*|vis|zalm|tonijn|kabeljauw|forel|haring|makreel|ansjovis|vissaus|surimi|koolvis|pangasius'},
   {id:'schaal',  label:'Schaaldieren', pat:'garnaal|garnalen|kreeft|krab|scampi|langoustine|rivierkreeft'},
   {id:'week',    label:'Weekdieren', pat:'mossel|mosselen|oester|oesters|inktvis|calamari|sint-jakobsschelp|coquille'},
   {id:'sesam',   label:'Sesam',     pat:'sesam|sesamzaad|sesamolie|tahin|tahini|hummus'},
@@ -196,7 +197,7 @@ function patroon(pat: string): RegExp | null {
   try {
     // Alleen een woordgrens vooraan, net als de oude app: "kaas" vindt ook "kaassaus" (bij allergie liever te vaak).
     // Behalve "ei": dat moet een heel woord zijn, anders telt "eind" of "eigen" mee.
-    return new RegExp(`(?<![\\p{L}\\p{N}])(${pat.replace(/(^|\|)ei(?=\||$)/, "$1ei(?![\\p{L}])")})`, "iu");
+    return new RegExp(`(?<![\\p{L}\\p{N}])(${pat.replace(/(^|\|)ei(?=\||$)/, "$1ei(?![\\p{L}])").replace(/(^|\|)mayo(?=\||$)/, "$1mayo(?![\\p{L}])")})`, "iu");
   } catch {
     return null;
   }
