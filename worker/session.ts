@@ -92,7 +92,20 @@ interface SessionRow extends WieRow {
   last_seen: number;
 }
 
+/**
+ * Verzoeken die de server zelf maakt namens een gekoppelde app (Claude, B7). Alleen server-code zet hier iets in;
+ * zo lopen die verzoeken door precies dezelfde controles als de app (rechten, invoer, rem).
+ */
+const namensKoppeling = new WeakMap<Request, Auth>();
+
+export function alsGebruiker(request: Request, ik: Ik, wie: Wie): Request {
+  namensKoppeling.set(request, { ik, wie, token: "", tokenHash: "", refreshed: false });
+  return request;
+}
+
 export async function currentUser(env: Env, request: Request): Promise<Auth | null> {
+  const intern = namensKoppeling.get(request);
+  if (intern) return intern;
   const token = getCookie(request, SESSION_COOKIE);
   if (!token || token.length > 100) return null;
   const tokenHash = await sha256Hex(token);

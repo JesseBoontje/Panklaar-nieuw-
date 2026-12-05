@@ -109,3 +109,20 @@ export interface ReceptKaart {
   bijgewerkt: number;
   foto: string | null;
 }
+
+/** B7: wat een app (Claude) wil bij het koppelen. */
+export interface KoppelVerzoek {
+  /** Naam van de app zoals die zichzelf noemt (bijvoorbeeld "Claude"). */
+  app: string;
+  lezen: boolean;
+  schrijven: boolean;
+}
+
+/** B7: een gekoppelde app in Jij. */
+export interface Koppeling {
+  id: string;
+  app: string;
+  schrijven: boolean;
+  /** Tijdstip (ms) van koppelen. */
+  sinds: number;
+}

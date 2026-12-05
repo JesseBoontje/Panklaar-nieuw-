@@ -3,6 +3,7 @@ import type { Huisgenoot, Ik, Koppellink, Uitnodiging } from "../../shared/api.t
 import { ApiFout, haal, stuur } from "../api.ts";
 import { Foutje } from "../onderdelen/Foutje.tsx";
 import { Icoon } from "../onderdelen/Icoon.tsx";
+import { GekoppeldeApps } from "../onderdelen/GekoppeldeApps.tsx";
 import { Leden } from "../onderdelen/Leden.tsx";
 import { MailCode } from "../onderdelen/MailCode.tsx";
 import { Gezin } from "./Gezin.tsx";
@@ -171,6 +172,9 @@ export function Jij({ ik, opGewijzigd, opUitgelogd }: { ik: Ik; opGewijzigd: (ik
           />
         )}
       </section>
+
+      <h2 class="kopje">Claude</h2>
+      <GekoppeldeApps opUitgelogd={opUitgelogd} />
 
       <h2 class="kopje">Meldingen</h2>
       <section class="sketch card">

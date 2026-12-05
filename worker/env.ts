@@ -17,6 +17,8 @@ export interface Env {
   ANTHROPIC_API_KEY?: string;
   /** Model voor de AI; standaard claude-sonnet-5-5. */
   AI_MODEL?: string;
+  /** Opslag van de Claude-koppeling (OAuth: apps, toegangsbewijzen als hash, korte koppelverzoeken). */
+  OAUTH_KV?: KVNamespace;
   /** Maandbudget voor AI per huis in dollar; standaard 5. */
   AI_BUDGET_DOLLAR?: string;
 }
