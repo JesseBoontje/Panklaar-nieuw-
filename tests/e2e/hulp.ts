@@ -47,3 +47,19 @@ export async function vreemdHuis(): Promise<{ koekje: string; userId: string }> 
   );
   return { koekje: token, userId };
 }
+
+/** Een sessie voor een bestaande gebruiker, rechtstreeks in de testdatabase. Geeft het koekje terug. */
+export async function sessieVoor(userId: string): Promise<string> {
+  const nu = Date.now();
+  const token = randomToken(32);
+  const hash = await sha256Hex(token);
+  sql(`INSERT INTO sessions (token_hash, user_id, created_at, expires_at, last_seen) VALUES ('${hash}', '${userId}', ${nu}, ${nu + 86_400_000}, ${nu});`);
+  return token;
+}
+
+/** Een huisgenoot in een bestaand huis, met sessie. */
+export async function huisgenootIn(huisId: string, naam: string): Promise<{ userId: string; koekje: string }> {
+  const userId = `u_${randomToken(8)}`;
+  sql(`INSERT INTO users (id, household_id, name, role, created_at) VALUES ('${userId}', '${huisId}', '${naam}', 'member', ${Date.now()});`);
+  return { userId, koekje: await sessieVoor(userId) };
+}

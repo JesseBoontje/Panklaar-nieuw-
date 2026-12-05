@@ -1,7 +1,10 @@
-import type { Ik } from "../../shared/api.ts";
+import { useEffect, useState } from "preact/hooks";
+import type { Ik, ReceptKaart } from "../../shared/api.ts";
+import { haal } from "../api.ts";
 import { moetNaarBeginscherm } from "../apparaat.ts";
 import { Icoon } from "../onderdelen/Icoon.tsx";
 import { Pannetje } from "../onderdelen/Pannetje.tsx";
+import type { ReceptBegin } from "./Recepten.tsx";
 
 export function groet(uur: number): string {
   if (uur < 6) return "Goedenacht";
@@ -10,8 +13,15 @@ export function groet(uur: number): string {
   return "Goedenavond";
 }
 
-/** Het startscherm. In stap B1 is er alleen het huis; recepten komen in stap B2. */
-export function Thuis({ ik }: { ik: Ik }) {
+/** Het startscherm: groet, en de laatst bijgewerkte recepten. */
+export function Thuis({ ik, naarRecepten }: { ik: Ik; naarRecepten: (b: ReceptBegin) => void }) {
+  const [recent, zetRecent] = useState<ReceptKaart[] | null>(null);
+  useEffect(() => {
+    haal<{ recepten: ReceptKaart[] }>("/api/recepten")
+      .then((d) => zetRecent([...d.recepten].sort((a, b) => b.bijgewerkt - a.bijgewerkt).slice(0, 3)))
+      .catch(() => zetRecent([]));
+  }, []);
+
   return (
     <main class="scherm">
       <header class="kop">
@@ -23,10 +33,41 @@ export function Thuis({ ik }: { ik: Ik }) {
           <p class="zacht">{ik.huis}</p>
         </div>
       </header>
-      <section class="sketch card leeg-vak">
-        <p class="lead">Jullie kookboek is nog leeg.</p>
-        <p class="zacht">Recepten maken en de recepten uit de oude Panklaar overzetten komt in de volgende stap.</p>
-      </section>
+      {recent !== null && recent.length === 0 && (
+        <section class="sketch card leeg-vak">
+          <p class="lead">Jullie kookboek is nog leeg.</p>
+          <button class="knop groot" type="button" onClick={() => naarRecepten({ soort: "nieuw" })}>
+            <Icoon naam="plus" />
+            Eerste recept maken
+          </button>
+        </section>
+      )}
+      {recent !== null && recent.length > 0 && (
+        <>
+          <h2 class="kopje">Laatst bijgewerkt</h2>
+          <ul class="kaartlijst">
+            {recent.map((k) => (
+              <li key={k.id}>
+                <button
+                  type="button"
+                  class={`sketch card receptkaart soort-${k.soort.replace(/ /g, "-")}`}
+                  onClick={() => naarRecepten({ soort: "bekijk", id: k.id })}
+                >
+                  <span class="naam">{k.naam}</span>
+                  <span class="zacht">
+                    {k.soort}
+                    {k.minuten ? ` · ${k.minuten} min` : ""}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button class="knop breed leeg" type="button" onClick={() => naarRecepten({ soort: "lijst" })}>
+            <Icoon naam="boek" />
+            Alle recepten
+          </button>
+        </>
+      )}
       {moetNaarBeginscherm() && (
         <p class="sketch soft card met-icoon tip">
           <Icoon naam="deel" />

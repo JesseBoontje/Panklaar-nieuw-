@@ -127,3 +127,53 @@ svg.defs { position: absolute; width: 0; height: 0; }
 }
 .navic { width: 26px; height: 26px; stroke-width: 2; filter: url(#wobble); }
 .nav button.aan { color: var(--ink); }
+
+/* Recepten (B2) */
+.midden-tekst { text-align: center; margin: 14px 0; }
+.verborgen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.melding { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.zoekveld { margin: 14px 0 10px; }
+.met-icoon-invoer { display: flex; align-items: center; gap: 8px; padding-left: 12px; color: var(--ink-soft); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.chip {
+  font-family: inherit; font-size: 17px; color: var(--ink-soft); background: none; cursor: pointer;
+  border: 2px solid var(--line); border-radius: 14px; padding: 8px 14px; min-height: 48px; filter: url(#wobble-h);
+}
+.chip.aan { border-color: var(--ink); color: var(--ink); background: var(--card); }
+.kaartlijst { list-style: none; display: flex; flex-direction: column; }
+.receptkaart {
+  display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  min-height: 64px;
+}
+.soort-ontbijt { --soort: #e8dcc3; } .soort-lunch { --soort: #e2dbcb; } .soort-diner { --soort: #e3d3bf; }
+.soort-bijgerecht { --soort: #dcd9cc; } .soort-zoet { --soort: #e7d7d0; } .soort-lunch-to-go { --soort: #dde1cf; }
+@media (prefers-color-scheme: dark) {
+  .soort-ontbijt { --soort: #343a30; } .soort-lunch { --soort: #31382f; } .soort-diner { --soort: #333932; }
+  .soort-bijgerecht { --soort: #2e3532; } .soort-zoet { --soort: #363430; } .soort-lunch-to-go { --soort: #2f3a33; }
+}
+.receptkaart[class*="soort-"] { background: var(--soort, var(--card)); }
+.detail-kop { display: flex; justify-content: flex-start; margin-bottom: 10px; }
+.uitleg-recept { margin: 10px 0 14px; }
+.porties { display: flex; align-items: center; gap: 14px; }
+.porties b { font-size: 24px; min-width: 2ch; text-align: center; }
+.knop.rond { width: 48px; height: 48px; padding: 0; border-radius: 50%; }
+.ingredienten { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.ingredienten li { padding-left: 18px; position: relative; }
+.ingredienten li::before { content: ""; position: absolute; left: 2px; top: .6em; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-soft); }
+.stappen { list-style: none; display: flex; flex-direction: column; }
+.stappen li { display: flex; gap: 12px; align-items: flex-start; }
+.stapnr {
+  flex: none; width: 34px; height: 34px; border: 2px solid var(--ink); border-radius: 18px 14px 19px 13px;
+  display: flex; align-items: center; justify-content: center; font-weight: 700;
+}
+fieldset.veld { border: none; }
+fieldset.veld legend { color: var(--ink-soft); font-size: 17px; margin: 0 0 5px 4px; }
+.invoer textarea {
+  width: 100%; min-width: 0; border: none; background: none; outline: none; resize: vertical;
+  font-family: inherit; font-size: 18px; color: var(--ink); padding: 10px 14px; line-height: 1.4;
+}
+.naast { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
+.naast > .veld { flex: 1; min-width: 140px; }
+.vinkje { display: flex; gap: 12px; align-items: center; min-height: 48px; font-size: 18px; }
+.vinkje input { width: 26px; height: 26px; flex: none; accent-color: var(--accent-soft); }
+.thuis-recepten { list-style: none; }

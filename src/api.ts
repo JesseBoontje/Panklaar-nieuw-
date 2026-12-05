@@ -41,6 +41,14 @@ export function stuur<T>(pad: string, body: unknown = {}): Promise<T> {
   });
 }
 
+export function zet<T>(pad: string, body: unknown = {}): Promise<T> {
+  return verzoek<T>(pad, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
 export function wis<T>(pad: string): Promise<T> {
   return verzoek<T>(pad, { method: "DELETE" });
 }

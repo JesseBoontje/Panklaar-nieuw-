@@ -5,6 +5,7 @@ import { Bericht } from "./schermen/Bericht.tsx";
 import { Gekoppeld } from "./schermen/Gekoppeld.tsx";
 import { Inloggen } from "./schermen/Inloggen.tsx";
 import { Jij } from "./schermen/Jij.tsx";
+import { type ReceptBegin, Recepten } from "./schermen/Recepten.tsx";
 import { Thuis } from "./schermen/Thuis.tsx";
 import { Uitnodiging } from "./schermen/Uitnodiging.tsx";
 import { Welkom } from "./schermen/Welkom.tsx";
@@ -41,6 +42,14 @@ function codeUitAdres(): { soort: "welkom" | "uitnodiging" | "koppel"; code: str
 export function App() {
   const [stand, zetStand] = useState<Stand>({ soort: "laden" });
   const [tab, zetTab] = useState<Tab>("thuis");
+  const [receptBegin, zetReceptBegin] = useState<ReceptBegin>({ soort: "lijst" });
+  // Elke keer dat je naar Recepten gaat, begint dat scherm opnieuw (key).
+  const [receptSleutel, zetReceptSleutel] = useState(0);
+  const naarRecepten = (b: ReceptBegin) => {
+    zetReceptBegin(b);
+    zetReceptSleutel((n) => n + 1);
+    zetTab("recepten");
+  };
 
   async function begin() {
     const uitAdres = codeUitAdres();
@@ -115,12 +124,10 @@ export function App() {
     case "binnen":
       return (
         <div class="telefoon">
-          {tab === "thuis" ? (
-            <Thuis ik={stand.ik} />
-          ) : (
-            <Jij ik={stand.ik} opGewijzigd={binnen} opUitgelogd={uitgelogd} />
-          )}
-          <Navigatie tab={tab} kies={zetTab} />
+          {tab === "thuis" && <Thuis ik={stand.ik} naarRecepten={naarRecepten} />}
+          {tab === "recepten" && <Recepten key={receptSleutel} begin={receptBegin} opUitgelogd={uitgelogd} />}
+          {tab === "jij" && <Jij ik={stand.ik} opGewijzigd={binnen} opUitgelogd={uitgelogd} />}
+          <Navigatie tab={tab} kies={(t) => (t === "recepten" ? naarRecepten({ soort: "lijst" }) : zetTab(t))} />
         </div>
       );
   }

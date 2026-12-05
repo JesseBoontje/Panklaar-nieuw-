@@ -2,10 +2,11 @@
 import type { Env } from "./env.ts";
 import { HttpError, json, sameOrigin } from "./http.ts";
 import { inloggen } from "./routes/inloggen.ts";
+import { recepten } from "./routes/recepten.ts";
 import type { Handler, Onderdeel } from "./routes/typen.ts";
 
 /** Alle onderdelen. Alleen de architect voegt hier een regel toe. */
-const ONDERDELEN: Onderdeel[] = [inloggen];
+const ONDERDELEN: Onderdeel[] = [inloggen, recepten];
 
 const VAST: Record<string, Handler> = {};
 const MET_ID: [string, RegExp, Handler][] = [];

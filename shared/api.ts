@@ -65,3 +65,44 @@ export interface UitnodigingInfo {
 export interface Fout {
   fout: string;
 }
+
+export const SOORTEN = ["ontbijt", "lunch", "lunch to go", "diner", "bijgerecht", "zoet"] as const;
+export type Soort = (typeof SOORTEN)[number];
+export const NIVEAUS = ["makkelijk", "gemiddeld", "uitdagend"] as const;
+export type Niveau = (typeof NIVEAUS)[number];
+export type Zichtbaar = "house" | "private";
+
+/** Wat je invult bij een recept. */
+export interface ReceptInvoer {
+  naam: string;
+  soort: Soort;
+  minuten: number | null;
+  porties: number;
+  niveau: Niveau;
+  uitleg: string;
+  ingredienten: string[];
+  stappen: string[];
+  zichtbaar: Zichtbaar;
+}
+
+export interface Recept extends ReceptInvoer {
+  id: string;
+  revisie: number;
+  /** Mag ik dit recept bewerken en wissen? */
+  magBewerken: boolean;
+  /** Mag ik dit recept privé of huis maken (alleen de maker)? */
+  benMaker: boolean;
+  maker: string;
+  bijgewerkt: number;
+}
+
+/** Kort, voor de lijst. */
+export interface ReceptKaart {
+  id: string;
+  naam: string;
+  soort: Soort;
+  minuten: number | null;
+  porties: number;
+  zichtbaar: Zichtbaar;
+  bijgewerkt: number;
+}
