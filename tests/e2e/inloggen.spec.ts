@@ -29,9 +29,11 @@ test("een verkeerde welkomstlink werkt niet", async ({ browser }) => {
   await page.context().close();
 });
 
-test("Jesse richt Panklaar in met Face ID", async ({ browser }) => {
+test("Jesse richt Panklaar in met Face ID (code met spaties, link in een open tabblad)", async ({ browser }) => {
   jesse = await nieuwePagina(browser);
-  await jesse.goto(`/#welkom=${WELKOMSTCODE}`);
+  await jesse.goto("/");
+  await expect(jesse.getByRole("heading", { name: "Nog niet ingericht" })).toBeVisible();
+  await jesse.goto(`/#welkom=${encodeURIComponent(WELKOMSTCODE)}`);
   await jesse.getByLabel("Hoe heet jij?").fill("Jesse");
   await jesse.getByLabel("Hoe noemen jullie het huis?").fill("Ons huis");
   await jesse.getByRole("button", { name: /instellen/ }).click();
