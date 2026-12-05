@@ -42,22 +42,34 @@ export function isoMinuten(v: unknown): number | null {
   return min > 0 && min <= 1440 ? min : null;
 }
 
+/** Een stap zonder nummer vooraan; alleen cijfers of leestekens tellen niet als stap. */
+function stapTekst(s: string): string {
+  const t = schoon(s).replace(/^(?:stap\s*)?\d+\s*[.):-]\s*/i, "");
+  return /[a-zà-öø-ÿ]/i.test(t) ? t : "";
+}
+
 function stappen(v: unknown): string[] {
-  if (typeof v === "string") return v.split(/\n+|(?<=\.)\s+(?=[A-ZÀ-Ý])/).map(schoon).filter(Boolean);
+  if (typeof v === "string") {
+    const ruw = v.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(?:p|li)>/gi, "\n");
+    // Met regeleinden: elke regel een stap. Anders splitsen na een zin, maar niet na een getal ("180 gr. C.").
+    const delen = /\n/.test(ruw) ? ruw.split(/\n+/) : ruw.split(/(?<=[a-zà-öø-ÿ)]{2}\.)\s+(?=[A-ZÀ-Ý])/);
+    return delen.map(stapTekst).filter(Boolean);
+  }
   if (!Array.isArray(v)) return [];
   return v.flatMap((x) => {
     if (typeof x === "string") return [schoon(x)];
     if (x && typeof x === "object") {
       const o = x as Record<string, unknown>;
       if (o["@type"] === "HowToSection" || Array.isArray(o.itemListElement)) return stappen(o.itemListElement);
-      return [schoon(tekst(o.text ?? o.name))];
+      return [stapTekst(tekst(o.text ?? o.name))];
     }
     return [];
   }).filter(Boolean);
 }
 
 function soortVan(v: unknown): Soort {
-  const t = schoon(tekst(v)).toLowerCase();
+  const t = schoon(Array.isArray(v) ? v.map(tekst).join(" ") : tekst(v)).toLowerCase();
+  if (/hoofdgerecht|main|diner|avondeten/.test(t)) return "diner";
   if (/ontbijt|breakfast/.test(t)) return "ontbijt";
   if (/lunch/.test(t)) return "lunch";
   if (/dessert|nagerecht|taart|gebak|zoet|koek/.test(t)) return "zoet";

@@ -234,6 +234,16 @@ test("recept uit de receptgegevens van een pagina (JSON-LD, zoals Allerhande en 
     uitleg: "",
   });
   assert.equal(isoMinuten("PT1H15M"), 75);
+  const metLijst = (instr: unknown, cat: unknown) =>
+    receptUitPagina(`<script type="application/ld+json">${JSON.stringify({ "@type": ["Recipe"], name: "Erwtensoep", recipeYield: ["4", "4 personen"], recipeCategory: cat, recipeIngredient: ["500 g spliterwten"], recipeInstructions: instr })}</script>`);
+  assert.deepEqual(metLijst("1. Week de erwten.\n2. Kook ze 60 min.\n3. Verwarm de oven op 180 gr. C.", ["Soep", "Hoofdgerecht"])?.stappen, [
+    "Week de erwten.",
+    "Kook ze 60 min.",
+    "Verwarm de oven op 180 gr. C.",
+  ]);
+  assert.equal(metLijst("Week de erwten. Kook ze 60 min. Verwarm de oven op 180 gr. C. Klaar.", ["Soep", "Hoofdgerecht"])?.stappen.length, 4);
+  assert.equal(metLijst("x", ["Soep", "Hoofdgerecht"])?.soort, "diner");
+  assert.equal(metLijst("x", "Soep")?.soort, "bijgerecht");
   assert.equal(receptUitPagina("<html>geen recept</html>"), null);
 });
 
@@ -241,7 +251,7 @@ test("recept inladen: alleen gewone openbare https-adressen", async () => {
   const { veiligAdres } = await import("../../worker/routes/inladen.ts");
   assert.ok(veiligAdres("https://www.ah.nl/allerhande/recept/R-R1234/pasta"));
   assert.ok(veiligAdres("https://www.picnic.app/nl/recepten/risotto"));
-  for (const slecht of ["http://www.ah.nl/x", "https://127.0.0.1/x", "https://localhost/x", "https://[::1]/x", "https://intranet/x", "https://user:pw@ah.nl/x", "https://ah.nl:8443/x", "https://printer.local/x", "ftp://ah.nl/x", "geen adres"]) {
+  for (const slecht of ["https://localhost./x", "http://www.ah.nl/x", "https://127.0.0.1/x", "https://localhost/x", "https://[::1]/x", "https://intranet/x", "https://user:pw@ah.nl/x", "https://ah.nl:8443/x", "https://printer.local/x", "ftp://ah.nl/x", "geen adres"]) {
     assert.equal(veiligAdres(slecht), null, slecht);
   }
 });

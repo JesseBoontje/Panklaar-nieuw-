@@ -26,7 +26,7 @@ export function veiligAdres(adres: string): URL | null {
   } catch {
     return null;
   }
-  const h = url.hostname.toLowerCase();
+  const h = url.hostname.toLowerCase().replace(/\.+$/, "");
   if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
   if (!h.includes(".") || /^[\d.]+$/.test(h) || h.includes(":") || h.startsWith("[")) return null;
   if (/(^|\.)(localhost|local|internal|lan|home|arpa)$/.test(h)) return null;
@@ -49,7 +49,11 @@ async function haalPagina(adres: string): Promise<string> {
     }
     if (r.status >= 300 && r.status < 400) {
       const verder = r.headers.get("Location");
-      url = verder ? veiligAdres(new URL(verder, url).toString()) : null;
+      try {
+        url = verder ? veiligAdres(new URL(verder, url).toString()) : null;
+      } catch {
+        url = null;
+      }
       continue;
     }
     if (!r.ok) throw new HttpError(502, `De pagina gaf een fout (${r.status}).`);
