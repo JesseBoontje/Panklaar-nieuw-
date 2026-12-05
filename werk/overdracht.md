@@ -1,6 +1,6 @@
 # Overdrachtsbon
 
-Laatst bijgewerkt: 5 december 2026 (B1 live), door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
+Laatst bijgewerkt: 5 december 2026 (B1 live, Jesse ingericht), door de Panklaar-architect (session_01XiEucmzj1ynps43wY7bKim).
 
 ## Waar Jesse om vroeg (zijn woorden)
 "Bouw eerst een werktekening. Bouw daarna op een efficiënte manier Panklaar stap voor stap."
@@ -25,7 +25,7 @@ Laatst bijgewerkt: 5 december 2026 (B1 live), door de Panklaar-architect (sessio
 ## B1 is live (5 dec)
 - Workers Builds hangt aan Panklaar-nieuw- (Worker `panklaar`, branch main = productie, andere branches = proeflink). Eerste bouw via pull request #3. panklaar.djez.app geeft de nieuwe app: /api/status antwoordt, veiligheidsheaders aan, verkeerde welkomstcode geweigerd, zonder inlog geen toegang (gecontroleerd met curl en een browser op 390 px).
 - SETUP_TOKEN staat als geheim (Jesse koos de code zelf; staat nergens in repo of chat).
-- Nog door Jesse te testen op zijn iPhone: welkomstlink + Face ID, uitnodigen vriendin, mailcode (Email Routing op djez.app).
+- 5 dec: Jesse heeft ingericht met Face ID (productie: 1 huis, 1 persoon, 1 Face ID). Nog door Jesse te testen: uitnodigen vriendin, mailcode (Email Routing op djez.app).
 - De oude Panklaar is overschreven (keuze Jesse). Zijn recepten staan alleen nog op zijn telefoon; voor B2 moet hij een back-upbestand hebben. Kon hij dat niet meer maken, dan staat de oude code nog in JesseBoontje/Panklaar.
 
 ## Live zetten (4 dec, Jesse: "Zet meteen live ik hoef geen test versie")
