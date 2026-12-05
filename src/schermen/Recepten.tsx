@@ -10,6 +10,8 @@ import { Icoon } from "../onderdelen/Icoon.tsx";
 import { fotoAdres, stuurFoto } from "../foto.ts";
 import { ReceptFormulier } from "./ReceptFormulier.tsx";
 import { ReceptInladen } from "./ReceptInladen.tsx";
+import { useGezin, Waarschuwingen } from "./Gezin.tsx";
+import { waarschuwingen } from "../../shared/gezin.ts";
 
 type Weergave =
   | { soort: "lijst" }
@@ -217,6 +219,7 @@ function ReceptBekijken({
   const [vraagWis, zetVraagWis] = useState(false);
   const [fotoBezig, zetFotoBezig] = useState(false);
   const [koken, zetKoken] = useState(false);
+  const gezin = useGezin();
 
   async function kiesFoto(e: Event) {
     const invoer = e.currentTarget as HTMLInputElement;
@@ -289,6 +292,7 @@ function ReceptBekijken({
       </p>
       {recept.uitleg && <p class="uitleg-recept">{recept.uitleg}</p>}
 
+      <Waarschuwingen lijst={waarschuwingen(recept, gezin)} />
       <section class="sketch card">
         <div class="porties">
           <span>Porties</span>
@@ -314,7 +318,7 @@ function ReceptBekijken({
           Koken
         </button>
       )}
-      {koken && <Kookstand recept={recept} factor={factor} opSluit={() => zetKoken(false)} />}
+      {koken && <Kookstand recept={recept} factor={factor} gezin={gezin} opSluit={() => zetKoken(false)} />}
       {recept.stappen.length > 0 && <h2 class="kopje">Bereiding</h2>}
       <ol class="stappen">
         {recept.stappen.map((t, i) => (

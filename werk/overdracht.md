@@ -74,8 +74,11 @@ Laatst bijgewerkt: 5 december 2026 (B3 live), door de Panklaar-architect (sessio
 - Getest: 24kitchen.nl levert receptgegevens (werkt zonder AI). ah.nl en leukerecepten.nl gaven 403 vanaf de cloudsessie; mogelijk ook vanaf Cloudflare. Dan meldt de app: maak een schermafbeelding en laad die in als foto.
 - Nodig van Jesse: geheim ANTHROPIC_API_KEY in Cloudflare (Worker panklaar › Settings › Variables and Secrets).
 
+## B4b (5 dec, gebouwd)
+- Gezinsleden met situaties en de 14 allergenen + eigen allergieën (migratie 0005 members, worker/routes/gezin.ts, shared/gezin.ts = regels uit de oude app, zonder AI). Waarschuwingen bij recept en per kookstap, met disclaimer. Alleen eigen huis, nooit naar Frits.
+
 ## Eerstvolgende stap
-B4 (AI, gezin, plannen). Oud: B3b: timers die afgaan als de telefoon op slot is (Durable Object + web-push; VAPID-sleutels als geheim door Jesse). Daarna B4. Oude tekst B2b: foto's bij recepten (R2 `panklaar-fotos` aanmaken, upload met soort/grootte-controle, HEIC→JPEG in de app) en de bewegende plaatjes (zie 02-schermen-en-beweging.md). Groot; mogelijk met 2 aannemers (src/beweging/ en worker/routes/fotos.ts). Daarna B3 kookstand.
+B4c plannen/voorraad/boodschappen, B4d vragen tijdens koken. Oud: B3b: timers die afgaan als de telefoon op slot is (Durable Object + web-push; VAPID-sleutels als geheim door Jesse). Daarna B4. Oude tekst B2b: foto's bij recepten (R2 `panklaar-fotos` aanmaken, upload met soort/grootte-controle, HEIC→JPEG in de app) en de bewegende plaatjes (zie 02-schermen-en-beweging.md). Groot; mogelijk met 2 aannemers (src/beweging/ en worker/routes/fotos.ts). Daarna B3 kookstand.
 
 Ouder:
 B1c na ja van Jesse (Jesse koppelt Workers Builds, migratie 0001 op `panklaar-preview`, pull request, keurmeester, testlink + proef-koppellink).

@@ -261,3 +261,12 @@ label.knop { cursor: pointer; }
 .kook-voet .knop.groot { width: auto; flex: 2; }
 .timer-melding { position: fixed; left: 50%; transform: translateX(-50%); top: calc(10px + env(safe-area-inset-top, 0px)); z-index: 90; width: min(400px, calc(100% - 24px)); }
 @media (prefers-reduced-motion: reduce) { .kook-stap, .timer.klaar { animation: none; } }
+
+/* Gezin (B4b) */
+.waarschuwingen { border-color: var(--fout); display: flex; flex-direction: column; gap: 10px; }
+.waarschuwingen::before { border-color: var(--fout); }
+.waarschuwing.allergie b { color: var(--fout); }
+.klein-tekst { font-size: 14px; }
+.gezin-lijst { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.gezin-rij { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; background: none; border: none; font: inherit; color: inherit; cursor: pointer; min-height: 48px; padding: 4px 0; }
+.gezin-form { border-top: 1.5px dashed var(--line); padding-top: 12px; }
