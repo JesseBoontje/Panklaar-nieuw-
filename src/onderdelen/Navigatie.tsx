@@ -1,10 +1,11 @@
 import { Icoon, type IcoonNaam } from "./Icoon.tsx";
 
-export type Tab = "thuis" | "recepten" | "jij";
+export type Tab = "thuis" | "recepten" | "week" | "jij";
 
 const TABS: { tab: Tab; naam: string; icoon: IcoonNaam }[] = [
   { tab: "thuis", naam: "Thuis", icoon: "home" },
   { tab: "recepten", naam: "Recepten", icoon: "boek" },
+  { tab: "week", naam: "Week", icoon: "agenda" },
   { tab: "jij", naam: "Jij", icoon: "mensen" },
 ];
 

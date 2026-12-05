@@ -289,3 +289,14 @@ test("gezin: waarschuwingen bij de risotto (allergie en zwangerschap), geen vals
   assert.equal(waarschuwingen({ ingredienten: ["2 kiwi's"], stappen: [] }, [lid("B", [], [], "kiwi, aardbei")]).length, 1);
   assert.equal(waarschuwingen(r, []).length, 0);
 });
+
+test("voorraad: wat er al is, komt niet op de boodschappenlijst", async () => {
+  const { inVoorraad } = await import("../../worker/routes/plannen.ts");
+  assert.equal(inVoorraad("200 g risottorijst (arborio of carnaroli)", ["Risottorijst"]), true);
+  assert.equal(inVoorraad("2 el olijfolie", ["olijfolie"]), true);
+  assert.equal(inVoorraad("peper en zout", ["zout"]), true);
+  assert.equal(inVoorraad("200 g verse spinazie", ["spinazie"]), true);
+  assert.equal(inVoorraad("1 ui", ["uien"]), false); // bekend: ui/uien niet samen (zie ideeën)
+  assert.equal(inVoorraad("2 kipfilets", ["kip"]), false);
+  assert.equal(inVoorraad("100 ml room", ["roomboter"]), false);
+});

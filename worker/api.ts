@@ -4,13 +4,14 @@ import { HttpError, json, sameOrigin } from "./http.ts";
 import { inloggen } from "./routes/inloggen.ts";
 import { fotos } from "./routes/fotos.ts";
 import { gezin } from "./routes/gezin.ts";
+import { plannen } from "./routes/plannen.ts";
 import { inladen } from "./routes/inladen.ts";
 import { recepten } from "./routes/recepten.ts";
 import { timers } from "./routes/timers.ts";
 import type { Handler, Onderdeel } from "./routes/typen.ts";
 
 /** Alle onderdelen. Alleen de architect voegt hier een regel toe. */
-const ONDERDELEN: Onderdeel[] = [inloggen, recepten, fotos, timers, inladen, gezin];
+const ONDERDELEN: Onderdeel[] = [inloggen, recepten, fotos, timers, inladen, gezin, plannen];
 
 const VAST: Record<string, Handler> = {};
 const MET_ID: [string, RegExp, Handler][] = [];

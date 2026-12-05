@@ -219,6 +219,7 @@ function ReceptBekijken({
   const [vraagWis, zetVraagWis] = useState(false);
   const [fotoBezig, zetFotoBezig] = useState(false);
   const [koken, zetKoken] = useState(false);
+  const [opBoodschappen, zetOpBoodschappen] = useState(false);
   const gezin = useGezin();
 
   async function kiesFoto(e: Event) {
@@ -305,6 +306,19 @@ function ReceptBekijken({
           </button>
         </div>
         <h2 class="kopje">Ingrediënten</h2>
+        <button
+          class="knop breed leeg"
+          type="button"
+          onClick={() =>
+            void stuur("/api/boodschappen", { regels: recept.ingredienten.map((t) => scaleIng(t, factor)), gerecht: recept.naam })
+              .then(() => zetFout(null))
+              .then(() => zetOpBoodschappen(true))
+              .catch((err) => zetFout(foutTekst(err)))
+          }
+        >
+          <Icoon naam={opBoodschappen ? "check" : "lijst"} />
+          {opBoodschappen ? "Op de boodschappenlijst" : "Op de boodschappenlijst zetten"}
+        </button>
         <ul class="ingredienten">
           {recept.ingredienten.map((t, i) => (
             <li key={i}>{scaleIng(t, factor)}</li>

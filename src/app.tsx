@@ -9,6 +9,7 @@ import { Inloggen } from "./schermen/Inloggen.tsx";
 import { Jij } from "./schermen/Jij.tsx";
 import { type ReceptBegin, Recepten } from "./schermen/Recepten.tsx";
 import { Thuis } from "./schermen/Thuis.tsx";
+import { Week } from "./schermen/Week.tsx";
 import { Uitnodiging } from "./schermen/Uitnodiging.tsx";
 import { Welkom } from "./schermen/Welkom.tsx";
 import { Navigatie, type Tab } from "./onderdelen/Navigatie.tsx";
@@ -142,6 +143,7 @@ export function App() {
         <div class="telefoon">
           {tab === "thuis" && <Thuis ik={stand.ik} naarRecepten={naarRecepten} />}
           {tab === "recepten" && <Recepten key={receptSleutel} begin={receptBegin} opUitgelogd={uitgelogd} />}
+          {tab === "week" && <Week ikId={stand.ik.id} opUitgelogd={uitgelogd} opOpenRecept={(id) => naarRecepten({ soort: "bekijk", id })} />}
           {tab === "jij" && <Jij ik={stand.ik} opGewijzigd={binnen} opUitgelogd={uitgelogd} />}
           {afgegaan.length > 0 && (
             <ul class="timers timer-melding" role="alert">
