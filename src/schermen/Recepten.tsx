@@ -310,7 +310,7 @@ function ReceptBekijken({
           class="knop breed leeg"
           type="button"
           onClick={() =>
-            void stuur("/api/boodschappen", { regels: recept.ingredienten.map((t) => scaleIng(t, factor)), gerecht: recept.naam })
+            void stuur("/api/boodschappen", { regels: recept.ingredienten.map((t) => scaleIng(t, factor, { lijst: true })), gerecht: recept.naam })
               .then(() => zetFout(null))
               .then(() => zetOpBoodschappen(true))
               .catch((err) => zetFout(foutTekst(err)))
@@ -324,6 +324,9 @@ function ReceptBekijken({
             <li key={i}>{scaleIng(t, factor)}</li>
           ))}
         </ul>
+        {recept.ingredienten.some((t) => scaleIng(t, factor).startsWith("± ")) && (
+          <p class="zacht">± = kruiden en bakvet gaan minder hard mee met het aantal personen. Proef zelf.</p>
+        )}
       </section>
 
       {recept.stappen.length > 0 && (

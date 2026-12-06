@@ -265,7 +265,7 @@ async function weekNaarBoodschappen(ctx: Ctx): Promise<Response> {
       if (weg) overgeslagen++;
       return !weg;
     });
-    if (nodig.length) await voegToe(ctx, auth, nodig.map((i) => scaleIng(i, factor)), d.receptNaam);
+    if (nodig.length) await voegToe(ctx, auth, nodig.map((i) => scaleIng(i, factor, { lijst: true })), d.receptNaam);
     await ctx.env.DB.prepare("UPDATE plan SET sent_at = ? WHERE household_id = ? AND day = ?").bind(Date.now(), auth.wie.huis, d.dag).run();
   }
   return json({ lijst: await lijstVan(ctx, auth), overgeslagen, nieuw: dagen.length, alOpLijst });

@@ -155,7 +155,7 @@ test("claude: koppelen, zoeken, toevoegen, plannen en boodschappen; niets van ee
 
   // Lezen met omrekenen: voor 4 personen 600 g, ook in de stap.
   const vier = await k.gereedschap("recept", { id, porties: 4 });
-  expect(vier.inhoud.ingredienten).toEqual(["600 g kipfilet", "2 uien", "4 el olijfolie"]);
+  expect(vier.inhoud.ingredienten).toEqual(["600 g kipfilet", "2 uien", "± 3,5 el olijfolie"]);
   expect(String((vier.inhoud.stappen as string[])[0])).toContain("600 g kipfilet");
 
   // Plannen: eigen recept wel, dat van Sam niet.

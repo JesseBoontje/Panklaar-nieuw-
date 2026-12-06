@@ -20,7 +20,7 @@ test("koken: stappen, hoeveelheden per stap, timer gaat af, zonder bereik verder
   await expect(kook.getByLabel("Hoeveelheden bij deze stap").locator("li")).toHaveText(["1350 ml kippenbouillon"]); // 900 × 1,5
   await kook.getByRole("button", { name: "Volgende" }).click();
   await expect(kook.getByText("Stap 2 van 2")).toBeVisible();
-  await expect(kook.getByLabel("Hoeveelheden bij deze stap").locator("li")).toHaveText(["3 tenen knoflook"]); // 2 × 1,5
+  await expect(kook.getByLabel("Hoeveelheden bij deze stap").locator("li")).toHaveText(["± 3 tenen knoflook"]); // 2 × 1,5^0,75 = 2,7 → 3 (knoflook gaat minder hard)
   await expect(kook.getByLabel("Timer voor")).toHaveValue("Knoflook");
   // Vraag uit het recept zelf (zonder AI): 3 porties → 300 g rijst.
   await kook.getByLabel("Vraag over het recept").fill("Hoeveel rijst?");
