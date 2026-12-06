@@ -36,7 +36,7 @@ test("risotto van 2 naar 4 porties (keer 2)", () => {
   assert.equal(uit[1], "400 g risottorijst (arborio of carnaroli)"); // 200 × 2
   assert.equal(uit[6], "1800 ml kippenbouillon"); // 900 × 2
   assert.equal(uit[10], "1 citroen"); // 0,5 × 2
-  assert.equal(uit[4], "4 tenen knoflook"); // 2 × 2
+  assert.equal(uit[4], "± 3 tenen knoflook"); // knoflook gaat minder hard: 2 × 2^0,75 = 3,4 → 3 (6 dec, slim omrekenen)
   assert.equal(uit[0], "4 kipfilets (600 g)"); // het gewicht tussen haakjes rekent mee (keuring 5 dec)
   assert.equal(uit[12], "peper en zout"); // geen getal: blijft staan
 });
@@ -45,8 +45,8 @@ test("risotto van 2 naar 3 porties (keer 1,5)", () => {
   const uit = risotto.ingredients.map((t) => scaleIng(t, 3 / 2));
   assert.equal(uit[1], "300 g risottorijst (arborio of carnaroli)"); // 200 × 1,5
   assert.equal(uit[5], "150 ml witte wijn"); // 100 × 1,5
-  assert.equal(uit[10], "0,8 citroen"); // 0,5 × 1,5 = 0,75, afgerond op één cijfer
-  assert.equal(uit[4], "3 tenen knoflook"); // 2 × 1,5
+  assert.equal(uit[10], "1 citroen"); // 0,5 × 1,5 = 0,75 → op een halve afgerond: 1
+  assert.equal(uit[4], "± 3 tenen knoflook"); // 2 × 1,5^0,75 = 2,7 → 3
 });
 
 test("enkelvoud en meervoud passen bij de nieuwe hoeveelheid", () => {
@@ -54,18 +54,18 @@ test("enkelvoud en meervoud passen bij de nieuwe hoeveelheid", () => {
   assert.equal(scaleIng("1 courgette", 2), "2 courgettes");
   assert.equal(scaleIng("1 ui", 3), "3 uien");
   assert.equal(scaleIng("2 uien", 0.5), "1 ui");
-  assert.equal(scaleIng("1 teen knoflook", 2), "2 tenen knoflook");
-  assert.equal(scaleIng("1 snufje nootmuskaat", 2), "2 snufjes nootmuskaat");
+  assert.equal(scaleIng("1 teen knoflook", 2), "± 2 tenen knoflook");
+  assert.equal(scaleIng("1 snufje nootmuskaat", 2), "1 snufje nootmuskaat"); // vast
   assert.equal(telOp([], ["1 ui", "1 ui"], "x")[0]?.tekst, "2 uien");
   assert.equal(scaleIng("1 citroen", 1.5), "1,5 citroen"); // geen heel getal: enkelvoud blijft
-  assert.equal(scaleIng("2 el olijfolie", 2), "4 el olijfolie");
+  assert.equal(scaleIng("2 el olijfolie", 2), "± 3,5 el olijfolie"); // bakvet gaat minder hard
   assert.equal(ingKey("2 uien"), ingKey("1 ui"));
   // Keuring: bijvoeglijke naamwoorden blijven zoals ze zijn, het hoofdwoord verandert.
   assert.equal(scaleIng("1 grote ui", 2), "2 grote uien");
   assert.equal(scaleIng("1 rode paprika", 2), "2 rode paprika's");
   assert.equal(scaleIng("1 hele kip", 2), "2 hele kippen");
   assert.equal(scaleIng("1 middelgrote aubergine", 2), "2 middelgrote aubergines");
-  assert.equal(scaleIng("1 verse rode peper", 2), "2 verse rode pepers");
+  assert.equal(scaleIng("1 verse rode peper", 2), "± 2 verse rode pepers");
   assert.equal(scaleIng("2 wortels", 0.5), "1 wortel");
   assert.equal(scaleIng("2 kipfilets (300 g)", 0.5), "1 kipfilet (150 g)");
   assert.equal(scaleIng("1 bosje peterselie", 2), "2 bosjes peterselie");
@@ -133,7 +133,7 @@ test("bereik vooraan: beide getallen omrekenen (recept voor 4)", () => {
   assert.equal(scaleIng("2-3 teentjes knoflook", 6 / 4), "3-4,5 teentjes knoflook"); // 2×1,5=3 en 3×1,5=4,5
   assert.equal(scaleIng("2-3 teentjes knoflook", 1 / 4), "0,5-0,8 teentjes knoflook"); // 0,5 en 0,75 → 0,8
   assert.equal(scaleIng("100 – 150 ml room", 2), "200-300 ml room");
-  assert.equal(scaleIng("250 g rijst", 1 / 4), "62,5 g rijst");
+  assert.equal(scaleIng("250 g rijst", 1 / 4), "63 g rijst"); // gram: hele getallen
 });
 
 test("bewegend plaatje per stap van de spinazierisotto", async () => {
@@ -181,15 +181,40 @@ test("kookstand: hoeveelheden van de stap zelf, staptekst omgerekend, timers met
   const { schaalStap, stapHoeveelheden, stapTimer } = await import("../../shared/kookstap.ts");
   const f = 5 / 2;
   const stap3 = risotto.steps[2] ?? ""; // "Snipper 1 ui, hak 2 tenen knoflook fijn en fruit ze in dezelfde pan met 1 el olijfolie 3 min glazig..."
-  assert.deepEqual(stapHoeveelheden(stap3, risotto.ingredients, f), ["2,5 ui", "5 tenen knoflook", "2,5 el olijfolie"]); // 1×2,5 · 2×2,5 · 1×2,5 (niet de 2 el van het hele recept)
+  // 1 ui × 2,5 → 3 uien (hele stuks) · 2 tenen × 2,5^0,75 = 4 · 1 el × 2,5^0,75 = 2 (niet de 2 el van het hele recept)
+  assert.deepEqual(stapHoeveelheden(stap3, risotto.ingredients, f), ["3 uien", "± 4 tenen knoflook", "± 2 el olijfolie"]);
   assert.equal(
     schaalStap(stap3, risotto.ingredients, f),
-    "Snipper 2,5 ui, hak 5 tenen knoflook fijn en fruit ze in dezelfde pan met 2,5 el olijfolie 3 min glazig, zonder te laten kleuren.",
+    "Snipper 3 uien, hak ± 4 tenen knoflook fijn en fruit ze in dezelfde pan met ± 2 el olijfolie 3 min glazig, zonder te laten kleuren.",
   ); // de 3 min blijft 3 min
   assert.equal(schaalStap("Verwarm de oven op 200 graden en bak 20 min.", [], 2), "Verwarm de oven op 200 graden en bak 20 min.");
   assert.deepEqual(stapTimer("Bak 1,5 min.", []), { minuten: 1.5, label: "timer" });
   assert.equal(stapTimer("Laat 1 uur trekken.", [])?.minuten, 60);
   assert.equal(stapTimer("Kook 0 min.", []), null);
+});
+
+test("slim omrekenen: vast, kruiden minder hard, hele stuks afronden (Hollandse pot voor 4)", async () => {
+  const { ovenTip, schaalStap } = await import("../../shared/kookstap.ts");
+  const pot = ["1 kg kruimige aardappelen", "750 g winterpeen", "3 uien", "1 rookworst", "1 snuf nootmuskaat", "2 laurierblaadjes", "3 eieren", "1 blik tomaten", "1 tl zout"];
+  const voor = (n: number, lijst = false) => pot.map((t) => scaleIng(t, n / 4, { lijst }));
+  // Voor 2: 0,5 kg wordt 500 g, 1,5 ui wordt 2 uien, een halve rookworst mag, een snuf en laurier blijven.
+  assert.deepEqual(voor(2), ["500 g kruimige aardappelen", "375 g winterpeen", "2 uien", "0,5 rookworst", "1 snuf nootmuskaat", "2 laurierblaadjes", "2 eieren", "0,5 blik tomaten", "0,5 tl zout"]);
+  // Voor 1: geen kwart ei of kwart blik op de boodschappenlijst; 187,5 g wordt 190 g.
+  assert.deepEqual(voor(1, true), ["250 g kruimige aardappelen", "190 g winterpeen", "1 ui", "1 rookworst", "1 snuf nootmuskaat", "2 laurierblaadjes", "1 ei", "1 blik tomaten", "0,5 tl zout"]);
+  // Voor 8: zout gaat minder hard (1 × 2^0,75 = 1,7 → 1,5 tl) met ±; de rest gewoon keer 2.
+  assert.deepEqual(voor(8), ["2 kg kruimige aardappelen", "1500 g winterpeen", "6 uien", "2 rookworst", "1 snuf nootmuskaat", "2 laurierblaadjes", "6 eieren", "2 blikken tomaten", "± 1,5 tl zout"]);
+  assert.deepEqual(voor(8, true).at(-1), "1,5 tl zout"); // geen ± op de boodschappenlijst
+  // In de stap: het gewicht van de kip gewoon keer 2, ook al staat "peper" erachter; de bakolie minder hard.
+  assert.equal(
+    schaalStap(risotto.steps[1] ?? "", risotto.ingredients, 2),
+    "Bestrooi 600 g kipfilet met peper en zout en bak hem in ± 1,5 el olijfolie in 6 tot 8 min rondom gaar. Haal de kip uit de pan en laat hem rusten.",
+  );
+  assert.equal(schaalStap("Voeg 1 snufje nootmuskaat en 2 laurierblaadjes toe.", ["1 snufje nootmuskaat", "2 laurierblaadjes"], 3), "Voeg 1 snufje nootmuskaat en 2 laurierblaadjes toe.");
+  // Oventijd rekent niet mee, maar er komt een tip bij.
+  assert.match(ovenTip("Bak 30 min in de oven.", 2) ?? "", /10 tot 15 min langer/);
+  assert.match(ovenTip("Bak 30 min in de oven.", 0.5) ?? "", /eerder/);
+  assert.equal(ovenTip("Bak 30 min in de oven.", 1.25), null);
+  assert.equal(ovenTip("Kook de pasta 10 min.", 2), null);
 });
 
 test("web-push versleuteling (RFC 8291): de ontvanger kan het bericht weer lezen", async () => {

@@ -2,7 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import type { Recept } from "../../shared/api.ts";
 import { kiesBeweging } from "../../shared/beweging.ts";
 import { fmtNum } from "../../shared/ingredient.ts";
-import { receptAntwoord, schaalStap, stapHoeveelheden, stapTimer } from "../../shared/kookstap.ts";
+import { ovenTip, receptAntwoord, schaalStap, stapHoeveelheden, stapTimer } from "../../shared/kookstap.ts";
 import { ApiFout, stuur } from "../api.ts";
 import { scaleIng } from "../../shared/ingredient.ts";
 import { type Gezinslid, waarschuwingen } from "../../shared/gezin.ts";
@@ -135,6 +135,12 @@ export function Kookstand({ recept, factor, gezin = [], opSluit }: { recept: Rec
       <main class="kook-stap" key={i}>
         <Beweging soort={kiesBeweging(stap)} klasse="groot" />
         <p class="kook-tekst">{schaalStap(stap, recept.ingredienten, factor)}</p>
+        {ovenTip(stap, factor) && (
+          <p class="met-icoon zacht">
+            <Icoon naam="klok" />
+            <span>{ovenTip(stap, factor)}</span>
+          </p>
+        )}
         {hier.length > 0 && (
           <ul class="kook-hoeveel" aria-label="Hoeveelheden bij deze stap">
             {hier.map((h) => (
