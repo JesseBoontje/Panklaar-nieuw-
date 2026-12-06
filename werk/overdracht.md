@@ -89,6 +89,11 @@ Laatst bijgewerkt: 5 december 2026 (B3 live), door de Panklaar-architect (sessio
 - Keuring: alleen apps met terugadres op claude.ai/claude.com mogen zich aanmelden (anders kon een nagemaakte "Claude" toestemming lospeuteren); Toestaan toont het terugadres. Dit gat zit ook in de huishoud-app: gemeld aan Jesse, daar niets veranderd.
 - Live gecontroleerd: /mcp zonder bewijs 401, metadata met panklaar-scopes, vreemde aanmelding 400.
 
+## Slim omrekenen (6 dec, live: #18)
+- Wens Jesse: niet alles gaat keer het aantal personen. shared/ingredient.ts: omrekenSoort (vast/kruid/heel/gewoon), nieuweHoeveelheid, netjesGewicht; scaleIng(t, f, {lijst}) — lijst voor de boodschappenlijst (geen ±, stuks op een halve zodat telOp goed optelt). shared/kookstap.ts: schaalStap koppelt een getal aan het juiste ingrediënt (hele naam of hoofdwoord, eenheid alleen met het woord er direct achter), ovenTip.
+- Bewust anders dan de oude Panklaar (die rekende lineair). parseIng leest "± 3" gewoon als 3.
+- Hollandse pot (r_bbY8Ko7xq-XLXk-h) via de Claude-koppeling in productie gezet (6 dec, op verzoek van Jesse).
+
 ## Eerstvolgende stap
 B5 koppeling Frits (wacht op Frits-kant B22). Daarna B7 MCP, B8 feed vrienden. Oud: B3b: timers die afgaan als de telefoon op slot is (Durable Object + web-push; VAPID-sleutels als geheim door Jesse). Daarna B4. Oude tekst B2b: foto's bij recepten (R2 `panklaar-fotos` aanmaken, upload met soort/grootte-controle, HEIC→JPEG in de app) en de bewegende plaatjes (zie 02-schermen-en-beweging.md). Groot; mogelijk met 2 aannemers (src/beweging/ en worker/routes/fotos.ts). Daarna B3 kookstand.
 

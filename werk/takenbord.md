@@ -13,4 +13,5 @@ Werkwijze: per onderdeel afmaken, dan schatting van het volgende en wachten op J
 | B4c Week, boodschappen, voorraad | architect | (op main) | **live** (5 dec, #14) | Jesse test |
 | B4d Vragen tijdens koken | architect | (op main) | **live** (5 dec, #16) | Jesse test; AI-vragen pas na ANTHROPIC_API_KEY |
 | B7 Claude-koppeling (MCP) | architect | (op main) | **live** (5 dec, #17) | Jesse koppelt in Claude: connector https://panklaar.djez.app/mcp |
+| Slim omrekenen (kleine dingen) | architect | (op main) | **live** (6 dec, #18) | Jesse test met de Hollandse pot voor 2 en 8 |
 | B5 Koppeling Frits | — | — | wacht op Frits-kant (B22) | |
