@@ -46,7 +46,7 @@ test("porties omrekenen: 2 naar 4 en naar 3", async () => {
   await jesse.getByRole("button", { name: "Meer porties" }).click();
   await jesse.getByRole("button", { name: "Meer porties" }).click();
   const lijst = jesse.locator(".ingredienten li");
-  await expect(lijst).toHaveText(["400 g risottorijst", "1 citroen", "± 3 tenen knoflook", "1800 ml kippenbouillon", "peper en zout"]);
+  await expect(lijst).toHaveText(["400 g risottorijst", "1 citroen", "± 3 tenen knoflook", "1,8 l kippenbouillon", "peper en zout"]);
   await expect(jesse.getByText("± = kruiden en bakvet gaan minder hard mee")).toBeVisible();
   await jesse.getByRole("button", { name: "Minder porties" }).click();
   await expect(lijst).toHaveText(["300 g risottorijst", "1 citroen", "± 3 tenen knoflook", "1350 ml kippenbouillon", "peper en zout"]);

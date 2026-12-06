@@ -14,7 +14,18 @@ export interface Ingredient {
 export const UNITS = [
   "g", "gr", "gram", "kg", "ml", "cl", "dl", "l", "liter", "el", "tl", "eetlepel", "theelepel",
   "teen", "tenen", "stuk", "stuks", "blik", "blikje", "pak", "pakje", "bosje", "plak", "plakken", "snufje", "snufjes",
+  // Erbij (6 dec, keuring slim omrekenen): meervouden en verpakkingen, zodat het product zelf zijn getal houdt.
+  "blikken", "blikjes", "pakken", "pakjes", "bosjes", "snuf", "teentje", "teentjes", "zak", "zakken", "zakje", "zakjes",
+  "pot", "potten", "potje", "potjes", "fles", "flessen", "kopje", "kopjes", "takje", "takjes", "stukje", "stukjes", "cm",
 ];
+
+/** Eenheid in enkelvoud, zodat "2 tenen" en "1 teen" (en "snuf" en "snufje") samen optellen. */
+const EENHEID_ENKEL: Record<string, string> = {
+  tenen: "teen", teentje: "teen", teentjes: "teen", stuks: "stuk", blikken: "blik", blikjes: "blikje", pakken: "pak",
+  pakjes: "pakje", bosjes: "bosje", plakken: "plak", snufjes: "snufje", snuf: "snufje", zakken: "zak", zakjes: "zakje",
+  potten: "pot", potjes: "potje", flessen: "fles", kopjes: "kopje", takjes: "takje", stukjes: "stukje", gr: "g", gram: "g", liter: "l",
+};
+export const enkeleEenheid = (u: string): string => EENHEID_ENKEL[u] ?? u;
 
 /** 1,5 → "1,5" · 2,0 → "2". Hooguit één cijfer achter de komma. */
 export function fmtNum(n: number): string {
@@ -25,7 +36,8 @@ export function fmtNum(n: number): string {
 
 /** "300 g pasta" → {qty: 300, unit: "g", name: "pasta"} · "1/2 citroen" → {qty: 0.5, …} · "olijfolie" → {qty: null, …} */
 export function parseIng(text: string): Ingredient {
-  const raw = String(text).trim();
+  // "± 3 tenen" of "ca. 200 g" (omgerekend, of zo geschreven): het getal telt gewoon.
+  const raw = String(text).trim().replace(/^(±|\+\/-|ca\.?|circa|ongeveer)\s*/i, "");
   const m = raw.match(/^(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?\s*(.*)$/);
   if (!m?.[1]) return { qty: null, unit: "", name: raw };
   let qty = parseFloat(m[1].replace(",", "."));
@@ -67,6 +79,14 @@ const MEERVOUD: Record<string, string> = {
   "paprika's": "paprika",
   "avocado's": "avocado",
   "mango's": "mango",
+  aardappelen: "aardappel",
+  kippenpoten: "kippenpoot",
+  kippendijen: "kippendij",
+  rookworsten: "rookworst",
+  worsten: "worst",
+  zakken: "zak",
+  potten: "pot",
+  flessen: "fles",
 };
 const ENKELVOUD: Record<string, string> = Object.fromEntries(Object.entries(MEERVOUD).map(([m, e]) => [e, m]));
 /** Hetzelfde onder een andere naam (voor optellen en voorraad). */
@@ -83,7 +103,7 @@ export function normName(n: string): string {
 }
 
 /** Eén woord in enkelvoud of meervoud. */
-function woordGetal(woord: string, meervoud: boolean): string {
+export function woordGetal(woord: string, meervoud: boolean): string {
   const laag = woord.toLowerCase();
   if (meervoud) {
     if (ENKELVOUD[laag]) return ENKELVOUD[laag];
@@ -124,7 +144,7 @@ export function passendGetal(rest: string, oud: number, nieuw: number): string {
 /** Sleutel om hetzelfde ingrediënt te herkennen: naam en eenheid. */
 export function ingKey(text: string): string {
   const p = parseIng(text);
-  return `${normName(p.name)}|${p.unit}`;
+  return `${normName(p.name)}|${enkeleEenheid(p.unit)}`;
 }
 
 /** Hoe een ingrediënt meegaat met het aantal personen. */
@@ -132,11 +152,11 @@ export type Omreken = "vast" | "kruid" | "heel" | "gewoon";
 
 const VAST = /\b(snuf\w*|laurier\w*|kaneelstok\w*|steranijs|kruidnagel\w*|vanillestok\w*)\b|naar smaak|scheut/i;
 const KRUID =
-  /\b(zout|zeezout|peper|pepers|chili\w*|cayenne\w*|sambal|kerrie\w*|curry\w*|paprikapoeder|komijn\w*|kurkuma|gember\w*|knoflook\w*|nootmuskaat|kaneel|tijm|oregano|rozemarijn|harissa|sriracha|tabasco|piment|korianderzaad|venkelzaad)\b/i;
+  /\b(zout|zeezout|peper|pepers|chili|chilipepers?|cayenne|cayennepeper|sambal|kerrie|curry|komijn|kurkuma|gember|knoflook|nootmuskaat|kaneel|tijm|oregano|rozemarijn|harissa|sriracha|tabasco|piment|korianderzaad|venkelzaad|paprikapoeder|(?:chili|kerrie|curry|gember|knoflook|komijn|uien|cayenne)(?:poeder|vlokken))\b/i;
 const VET = /\b(\w*olie|\w*boter)\b/i;
 const LEPELS = ["el", "tl", "eetlepel", "theelepel"];
-const STUKS = ["teen", "tenen", "stuk", "stuks", "blik", "blikje", "pak", "pakje", "bosje", "plak", "plakken"];
-const VERPAKKING = ["blik", "blikje", "pak", "pakje"];
+const STUKS = ["teen", "stuk", "blik", "blikje", "pak", "pakje", "bosje", "plak", "zak", "zakje", "pot", "potje", "fles", "stukje", "takje"];
+const VERPAKKING = ["blik", "blikje", "pak", "pakje", "zak", "zakje", "pot", "potje", "fles"];
 /** Hier is een halve gewoon (een halve citroen, een halve paprika). */
 const HALF_GOED = /\b(citroen|limoen|sinaasappel|avocado|paprika|courgette|aubergine|komkommer|\w*kool|broccoli|rookworst)\w*/i;
 const EI = /\b(ei|eieren|eidooier\w*|eiwit\w*)\b/i;
@@ -144,11 +164,14 @@ const EI = /\b(ei|eieren|eidooier\w*|eiwit\w*)\b/i;
 /** Welke regel geldt voor dit ingrediënt. */
 export function omrekenSoort(p: Ingredient): Omreken {
   if (p.qty == null) return "gewoon";
-  if (p.unit.startsWith("snufje") || VAST.test(`${p.unit} ${p.name}`)) return "vast";
-  if (KRUID.test(p.name) || (VET.test(p.name) && LEPELS.includes(p.unit))) return "kruid";
-  // Met een gewicht tussen haakjes ("2 kipfilets (300 g)") niet afronden: dan klopt het gewicht niet meer.
+  const unit = enkeleEenheid(p.unit);
+  if (unit === "snufje" || VAST.test(`${p.unit} ${p.name}`)) return "vast";
+  // Kruiden alleen in kleine hoeveelheden (lepels, tenen, stuks, een paar gram): 1 kg zout voor een zoutkorst gaat gewoon mee.
+  const klein = !unit || LEPELS.includes(unit) || STUKS.includes(unit) || unit === "cm" || (["g", "ml"].includes(unit) && (p.qty ?? 0) <= 30);
+  if ((KRUID.test(p.name) && klein) || (VET.test(p.name) && LEPELS.includes(unit))) return "kruid";
+  // Met een gewicht tussen haakjes ("2 kipfilets (300 g)"): het gewicht rekent precies mee, het aantal op een halve.
   if (/\(\s*\d/.test(p.name)) return "gewoon";
-  if (!p.unit || STUKS.includes(p.unit)) return "heel";
+  if (!unit || STUKS.includes(unit)) return "heel";
   return "gewoon";
 }
 
@@ -156,7 +179,7 @@ const opHalf = (q: number) => Math.round(q * 2) / 2;
 
 /**
  * De nieuwe hoeveelheid volgens de regel. ongeveer = minder hard omgerekend (de app zet er ± voor: proef zelf).
- * lijst = voor de boodschappenlijst: hele stuks naar boven afronden, geen ±.
+ * lijst = voor de boodschappenlijst: stuks op een halve (ze tellen daarna op), geen ±.
  */
 export function nieuweHoeveelheid(
   qty: number,
@@ -165,8 +188,9 @@ export function nieuweHoeveelheid(
   factor: number,
   lijst = false,
 ): { q: number; ongeveer: boolean; eenheid?: string } {
-  const uit = rekenUit(qty, p, soort, factor, lijst);
-  return { ...uit, ...netjesGewicht(uit.q, p.unit) };
+  const e = { unit: enkeleEenheid(p.unit), name: p.name };
+  const uit = rekenUit(qty, e, soort, factor, lijst);
+  return { ...uit, ...netjesGewicht(uit.q, e.unit) };
 }
 
 /** Gram en milliliter: hele getallen, boven de 100 op 5. Onder 1 kg of 1 liter: in gram of milliliter. */
@@ -178,6 +202,8 @@ function netjesGewicht(q: number, unit: string): { q: number; eenheid?: string }
   if (["g", "gr", "gram", "ml"].includes(eenheid ?? unit)) {
     if (waarde >= 100) waarde = Math.round(waarde / 5) * 5;
     else if (waarde >= 10) waarde = Math.round(waarde);
+    // 1800 ml → 1,8 l, 1500 g → 1,5 kg; 1350 ml blijft (anders zou het 1,4 l worden).
+    if (waarde >= 1000 && waarde % 100 === 0) [waarde, eenheid] = [waarde / 1000, (eenheid ?? unit) === "ml" ? "l" : "kg"];
   }
   return eenheid ? { q: waarde, eenheid } : { q: waarde };
 }
@@ -189,18 +215,23 @@ function rekenUit(qty: number, p: Pick<Ingredient, "unit" | "name">, soort: Omre
     const q = groter ? qty * factor ** 0.75 : qty * factor;
     const ongeveer = groter && !lijst;
     if (LEPELS.includes(p.unit)) return { q: Math.max(0.5, opHalf(q)), ongeveer };
-    if (!p.unit || STUKS.includes(p.unit)) return { q: Math.max(1, Math.round(q)), ongeveer };
+    if (!p.unit || STUKS.includes(p.unit) || p.unit === "cm") return { q: Math.max(1, Math.round(q)), ongeveer };
     return { q, ongeveer };
   }
   if (soort === "heel") {
     const q = qty * factor;
-    if (lijst) return { q: Math.max(1, Math.ceil(q - 1e-9)), ongeveer: false };
     if (EI.test(p.name)) return { q: Math.max(1, Math.round(q)), ongeveer: false };
+    // Boodschappenlijst: op een halve, zodat twee halve citroenen uit twee gerechten samen 1 citroen worden.
+    if (lijst) return { q: Math.max(0.5, opHalf(q)), ongeveer: false };
     if (q < 1) return { q: Math.max(0.5, opHalf(q)), ongeveer: false };
     if (HALF_GOED.test(p.name) || VERPAKKING.includes(p.unit)) return { q: opHalf(q), ongeveer: false };
     return { q: Math.round(q), ongeveer: false };
   }
-  return { q: qty * factor, ongeveer: false };
+  const q = qty * factor;
+  if (LEPELS.includes(p.unit) && q >= 1) return { q: opHalf(q), ongeveer: false };
+  // Met een gewicht tussen haakjes: het aantal stuks op een halve ("0,3 ui (38 g)" wordt "0,5 ui (38 g)").
+  if (/\(\s*\d/.test(p.name) && (!p.unit || STUKS.includes(p.unit))) return { q: Math.max(0.5, opHalf(q)), ongeveer: false };
+  return { q, ongeveer: false };
 }
 
 /**
@@ -208,15 +239,21 @@ function rekenUit(qty: number, p: Pick<Ingredient, "unit" | "name">, soort: Omre
  * Regels zonder getal blijven zoals ze zijn. Met { lijst: true } voor de boodschappenlijst.
  */
 export function scaleIng(txt: string, factor: number, opties: { lijst?: boolean } = {}): string {
-  if (!factor || factor === 1) return txt;
-  // Een bereik vooraan ("2-3 teentjes"): beide getallen omrekenen. (Nieuw t.o.v. de oude app, die alleen het eerste deed.)
-  const bereik = /^\s*(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)/.exec(String(txt));
+  if (!factor || (factor === 1 && !opties.lijst)) return txt;
+  const tekst = String(txt).replace(/^\s*(±|\+\/-|ca\.?|circa|ongeveer)\s*/i, "");
+  // Een bereik vooraan ("2-3 teentjes"): beide getallen met dezelfde regel omrekenen.
+  const bereik = /^\s*(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)/.exec(tekst);
   if (bereik?.[1] && bereik[2]) {
-    const a = parseFloat(bereik[1].replace(",", ".")) * factor;
-    const b = parseFloat(bereik[2].replace(",", ".")) * factor;
-    return `${fmtNum(a)}-${fmtNum(b)}${String(txt).slice(bereik[0].length)}`;
+    const rest = tekst.slice(bereik[0].length);
+    const p = parseIng(`1${rest}`);
+    const soort = omrekenSoort(p);
+    const a = nieuweHoeveelheid(parseFloat(bereik[1].replace(",", ".")), p, soort, factor, opties.lijst);
+    const b = nieuweHoeveelheid(parseFloat(bereik[2].replace(",", ".")), p, soort, factor, opties.lijst);
+    const zelfde = Math.abs(a.q - b.q) < 0.01;
+    const nieuwRest = a.eenheid ? rest.replace(/^(\s*)\S+/, `$1${a.eenheid}`) : passendGetal(rest, 2, Math.round(b.q * 100) / 100);
+    return `${a.ongeveer || b.ongeveer ? "± " : ""}${zelfde ? fmtNum(a.q) : `${fmtNum(a.q)}-${fmtNum(b.q)}`}${nieuwRest}`;
   }
-  const m = /^\s*(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?/.exec(String(txt));
+  const m = /^\s*(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?/.exec(tekst);
   if (!m?.[1]) return txt;
   let v = parseFloat(m[1].replace(",", "."));
   if (m[2]) {
@@ -224,13 +261,15 @@ export function scaleIng(txt: string, factor: number, opties: { lijst?: boolean 
     if (!deler) return txt;
     v /= deler;
   }
-  const p = parseIng(txt);
+  const p = parseIng(tekst);
   const { q, ongeveer, eenheid } = nieuweHoeveelheid(v, p, omrekenSoort(p), factor, opties.lijst);
   const nieuw = Math.round(q * 100) / 100;
-  let achter = String(txt).slice(m[0].length);
+  let achter = tekst.slice(m[0].length);
   if (eenheid) achter = achter.replace(/^(\s*)\S+/, `$1${eenheid}`); // 0,25 kg → 250 g
   // Een gewicht tussen haakjes rekent mee: "2 kipfilets (300 g)" × 2 → "4 kipfilets (600 g)".
-  const rest = achter
-    .replace(/\((\d+(?:[.,]\d+)?)\s*(g|gr|gram|kg|ml|cl|dl|l|liter)\)/gi, (_x, g: string, e: string) => `(${fmtNum(parseFloat(g.replace(",", ".")) * factor)} ${e})`);
+  const rest = achter.replace(/\((\d+(?:[.,]\d+)?)\s*(g|gr|gram|kg|ml|cl|dl|l|liter)\)/gi, (_x, g: string, e: string) => {
+    const w = netjesGewicht(parseFloat(g.replace(",", ".")) * factor, e.toLowerCase());
+    return `(${fmtNum(w.q)} ${w.eenheid ?? e})`;
+  });
   return `${ongeveer ? "± " : ""}${fmtNum(q)}${passendGetal(rest, v, nieuw)}`;
 }

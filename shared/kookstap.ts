@@ -1,6 +1,6 @@
 // Welke ingrediënten bij een kookstap horen, en het label van een timer ("ui en knoflook").
 // Overgenomen uit de oude Panklaar (app.js v42), zonder de werking te veranderen.
-import { fmtNum, nieuweHoeveelheid, omrekenSoort, parseIng, passendGetal, scaleIng, UNITS } from "./ingredient.ts";
+import { fmtNum, nieuweHoeveelheid, omrekenSoort, parseIng, passendGetal, scaleIng, UNITS, woordGetal } from "./ingredient.ts";
 
 export interface StapIngredient {
   /** De hele regel uit de ingrediëntenlijst. */
@@ -162,7 +162,8 @@ export function stapTimer(stap: string, ingredienten: readonly string[], vorigeS
   return { minuten, label: timerLabel(stap, ingredienten, m.index, vorigeStappen) };
 }
 
-const HOEVEELHEID_EENHEDEN = UNITS.filter((u) => !["stuk", "stuks"].includes(u));
+// Geen "cm": "stukken van 3 cm" is een maat, geen hoeveelheid.
+const HOEVEELHEID_EENHEDEN = UNITS.filter((u) => !["stuk", "stuks", "cm"].includes(u));
 const GETAL = "(\\d+(?:[.,]\\d+)?(?:\\s*\\/\\s*\\d+)?)";
 
 function getalVan(tekst: string): number {
@@ -182,38 +183,69 @@ function schaalSlim(getal: string, achter: string, unit: string, naam: string, f
   return `${ongeveer ? "± " : ""}${fmtNum(q)}${tekst}`;
 }
 
-/** Waar het eerste ingrediënt in deze tekst staat (ook "kipfilet" bij "kipfilets"), of null. */
-function eersteIngredient<T extends { woord: string }>(tekst: string, ings: readonly T[]): T | undefined {
-  let beste: { ing: T; plek: number } | undefined;
+const esc = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const LETTER = "a-zà-öø-ÿ'";
+
+/** Het hoofdwoord van een ingrediënt: het laatste woord voor haakjes of komma ("rode paprika" → "paprika"). */
+function hoofdwoord(naam: string): string {
+  const kern = naam.replace(/\(.*?\)/g, " ").split(",")[0] ?? "";
+  const w = kern.toLowerCase().trim().split(/\s+/).filter((x) => x.length >= 2);
+  return w.at(-1) ?? "";
+}
+
+interface StapIng {
+  naam: string;
+  /** Hoe het in een stap kan staan: de naam zonder haakjes, en het hoofdwoord (ook in het andere getal). */
+  vormen: string[];
+}
+
+function stapIngredienten(ingredienten: readonly string[]): StapIng[] {
+  return ingredienten
+    .map((r) => {
+      const naam = parseIng(r).name;
+      const kern = (naam.replace(/\(.*?\)/g, " ").split(",")[0] ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+      const hoofd = hoofdwoord(naam);
+      if (hoofd.length < 2) return null;
+      const anders = [woordGetal(hoofd, true), woordGetal(hoofd, false)];
+      const voor = kern.slice(0, kern.length - hoofd.length);
+      const vormen = [...new Set([kern, ...anders.map((a) => voor + a), hoofd, ...anders])].filter((v) => v.length >= 2);
+      return { naam, vormen };
+    })
+    .filter((x): x is StapIng => x !== null);
+}
+
+/** Het ingrediënt dat direct na een eenheid staat ("1 el olijfolie", "2 tenen knoflook"); niet verder dan een paar woorden. */
+function ingredientNaEenheid(achter: string, ings: readonly StapIng[]): StapIng | undefined {
+  // Alleen tot het eerste verbindingswoord: in "1 l water met zout" hoort de liter bij het water, niet bij het zout.
+  const stuk = achter.toLowerCase().split(/[,.;:]|\s(?:met|en|in|op|tot|of|voor|bij|zonder|tegen)\s/)[0] ?? "";
+  const woorden = stuk.trim().split(/\s+/).slice(0, 3).join(" ");
+  let beste: { ing: StapIng; lengte: number } | undefined;
   for (const ing of ings) {
-    const stam = ing.woord.length > 4 ? ing.woord.replace(/(en|s)$/, "") : ing.woord;
-    const m = new RegExp(`(^|[^a-zà-öø-ÿ])${stam.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).exec(tekst);
-    if (m && (!beste || m.index < beste.plek)) beste = { ing, plek: m.index };
+    for (const v of ing.vormen) {
+      if (new RegExp(`(^|[^${LETTER}])${esc(v)}([^${LETTER}]|$)`).test(woorden) && (!beste || v.length > beste.lengte)) beste = { ing, lengte: v.length };
+    }
   }
   return beste?.ing;
 }
 
-/** Hoeveelheden in de staptekst zelf omrekenen ("200 g", "1 el", "1 ui"), niet de minuten of graden. */
+/** Hoeveelheden in de staptekst zelf omrekenen ("200 g", "1 el", "1 rode paprika"), niet de minuten of graden. */
 export function schaalStap(stap: string, ingredienten: readonly string[], factor: number): string {
   if (!factor || factor === 1) return stap;
-  const ings = ingredienten
-    .map((r) => {
-      const naam = parseIng(r).name;
-      return { naam, woord: naam.replace(/\(.*?\)/g, " ").trim().split(/\s+/)[0]?.toLowerCase() ?? "" };
-    })
-    .filter((x) => x.woord.length >= 2);
-  const namen = ings.map((x) => x.woord);
-  const woorden = [...HOEVEELHEID_EENHEDEN, ...namen].map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  if (!woorden.length) return stap;
-  const patroon = new RegExp(`${GETAL}(\\s*)(${woorden.join("|")})(?=[^a-zà-öø-ÿ]|$)`, "gi");
+  const ings = stapIngredienten(ingredienten);
+  // Per vorm het ingrediënt; langste eerst, zodat "rode paprika" wint van "paprika" en van "rode peper".
+  const perVorm = new Map<string, StapIng>();
+  for (const ing of ings) for (const v of ing.vormen) if (!perVorm.has(v)) perVorm.set(v, ing);
+  const vormen = [...perVorm.keys()];
+  const alles = [...HOEVEELHEID_EENHEDEN, ...vormen].sort((a, b) => b.length - a.length).map(esc);
+  if (!alles.length) return stap;
+  const patroon = new RegExp(`${GETAL}(\\s*)(${alles.join("|")})(?=[^${LETTER}]|$)`, "gi");
   return stap.replace(patroon, (m: string, getal: string, spatie: string, woord: string, plek: number) => {
     const laag = woord.toLowerCase();
-    let ing = ings.find((x) => x.woord === laag);
+    let ing = perVorm.get(laag);
     let unit = "";
-    if (!ing) {
-      // Een eenheid ("1 el", "2 tenen"): het ingrediënt staat er vlak achter (het eerste dat genoemd wordt).
+    if (!ing || HOEVEELHEID_EENHEDEN.includes(laag)) {
       unit = laag;
-      ing = eersteIngredient(stap.slice(plek + m.length, plek + m.length + 40).toLowerCase(), ings);
+      ing = ingredientNaEenheid(stap.slice(plek + m.length, plek + m.length + 60), ings);
     }
     return schaalSlim(getal, `${spatie}${woord}`, unit, ing?.naam ?? "", factor);
   });
@@ -221,7 +253,7 @@ export function schaalStap(stap: string, ingredienten: readonly string[], factor
 
 /** Tip bij een ovenstap als er veel meer of minder gemaakt wordt: de tijd rekent niet mee. */
 export function ovenTip(stap: string, factor: number): string | null {
-  if (!/\boven\b/i.test(stap) || !/\d+\s*(min|minuten|minuut|uur)\b/i.test(stap)) return null;
+  if (!/\boven\w*/i.test(stap) || /uit de oven/i.test(stap) || !/\d+\s*(min|minuten|minuut|uur)\b/i.test(stap)) return null;
   if (factor >= 1.5) return "Grotere schaal: reken op 10 tot 15 min langer en prik in het midden om te testen.";
   if (factor <= 0.6) return "Kleinere schaal: kijk 5 tot 10 min eerder of het gaar is.";
   return null;
